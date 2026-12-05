@@ -2,7 +2,7 @@
 
 My personal portfolio: projects with case studies, reviews with emoji reactions, a contact form and an admin panel to edit everything without touching the code.
 
-**Live:** https://alanwebportfolio.netlify.app · **API docs:** `/docs` on the backend
+**API docs:** `/docs` on the backend
 
 ---
 
