@@ -35,6 +35,8 @@ function Turnstile({ onToken, resetKey = 0 }) {
                 widgetId = window.turnstile.render(containerRef.current, {
                     sitekey: SITE_KEY,
                     theme: isDark ? "dark" : "light",
+                    appearance: "interaction-only",
+                    size: "flexible",
                     callback: onToken,
                     "expired-callback": () => onToken(""),
                     "error-callback": () => onToken(""),
@@ -49,7 +51,7 @@ function Turnstile({ onToken, resetKey = 0 }) {
     }, [resetKey, isDark, onToken]);
 
     if (!SITE_KEY) return null;
-    return <div ref={containerRef} className="min-h-[65px]" />;
+    return <div ref={containerRef} className="w-full overflow-hidden rounded-lg empty:hidden" />;
 }
 
 export const captchaEnabled = Boolean(SITE_KEY);
