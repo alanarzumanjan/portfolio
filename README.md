@@ -1,61 +1,182 @@
 # Personal Portfolio — Fullstack Developer Website
 
-Welcome to my personal portfolio — a project designed to present my skills, projects, experience, and technical profile as a developer.
+My personal portfolio: projects with case studies, reviews with emoji reactions, a contact form and an admin panel to edit everything without touching the code.
+
+**Live:** https://alanwebportfolio.netlify.app · **API docs:** `/docs` on the backend
 
 ---
 
-## Project Goals
+## Stack
 
-- Present my CV, skillset, and experience
-- Showcase real-world pet projects
-- Allow users to leave reviews and feedback
-- Serve as a professional, digital business card
+| Part | Technologies |
+|---|---|
+| Frontend | React 19, React Router 7, Vite, Tailwind CSS, react-markdown |
+| Backend | ASP.NET Core 9 Web API, Entity Framework Core, PostgreSQL (Npgsql) |
+| Auth | JWT in `httpOnly` cookie + CSRF header |
+| Security | Built-in rate limiting, honeypot, Cloudflare Turnstile |
+| Email | Resend (fallback: SMTP) |
+| Docs | OpenAPI + ReDoc |
+| Tests | xUnit + `WebApplicationFactory` on a real PostgreSQL |
+| Infra | Docker Compose, GitHub Actions, Netlify (frontend), Render + Neon (backend + database) |
 
 ---
 
 ## Architecture
 
-### Frontend
+```mermaid
+flowchart LR
+    Browser -->|static files| Netlify
+    Browser -->|/api/*| API[ASP.NET Core API]
+    API --> DB[(PostgreSQL)]
+    API -->|contact emails| Resend
+    API -->|captcha check| Turnstile[Cloudflare Turnstile]
+    API -->|README of projects| GitHub
+```
 
-- **Next.js (React)** — modern framework for SSR/SSG
-- **JavaScrypt** — strong typing for reliability
-- **CSS** — beautiful UI components
+The backend is split into layers: **Controllers** only map HTTP to **Services** (business logic), services work with **EF Core** entities, and the API returns **response DTOs**, never entities directly.
 
-### Backend
-
-- **ASP.NET Core Web API** — REST API for projects and reviews
-- **SQLite** — lightweight local database
-- **Entity Framework Core** — ORM for managing the data layer
-- **Swagger** — API documentation
-- **Docker** — Organize project and buildings
+```mermaid
+erDiagram
+    Project ||--o{ Review : has
+    Review ||--o{ Reaction : has
+    Review ||--o{ ReactionVote : has
+    Project }o--o| ProjectImage : "image url"
+    Project {
+        guid Id
+        string Title
+        string Description
+        string CaseStudy
+    }
+    Review {
+        guid Id
+        string Username
+        string Comment
+    }
+    Reaction {
+        string Emoji
+        int Count
+    }
+    ReactionVote {
+        string Emoji
+        string VoterHash
+    }
+    ContactMessage {
+        string Name
+        string Email
+        bool IsRead
+        bool EmailSent
+    }
+    PageSection {
+        string Key
+        string Content
+    }
+    Document {
+        string Key
+        string FileName
+        bytea Data
+    }
+```
 
 ---
 
-## API Endpoints
+## Features
 
-<img className="api" src="backend/wwwroot/api.png" alt="Avatar" height="400px" />
+- **Projects** with categories, images stored in the database and a Markdown case study (problem, solution, challenges, what I learned).
+- **Reviews and reactions** 👍 ❤️ 😂 🔥, one vote per visitor (IP is hashed, not stored).
+- **Contact form**: every message is saved to the database first, then sent by email. Failed emails can be resent from the admin panel.
+- **Admin panel**: add / edit / delete projects, moderate reviews, read messages, edit texts on Home and About (Markdown), upload a new CV.
+- **Spam protection**: rate limits per IP, honeypot field, optional Cloudflare Turnstile.
+- **Themes**: 12 color themes, fully responsive layout.
+- **Analytics**: optional GoatCounter (no cookies), admin visits are not counted.
 
 ---
 
-## Database Structure
+## Project Structure
 
-<img className="api" src="backend/wwwroot/database_diagram.png" alt="Avatar" width="350px" />
+```
+portfolio/
+├── backend/                 ASP.NET Core API (details in backend/README_BACKEND.md)
+│   ├── Controllers/
+│   ├── Data/                DbContext, migrations, seed data
+│   ├── Models/              Entities/, Dtos/Requests/, Dtos/Responses/
+│   ├── Services/            business logic
+│   └── Infrastructure/      auth, config, email, rate limiting, spam, results
+├── frontend/                React + Vite
+│   └── src/
+│       ├── pages/           Home, About, Projects, ProjectDetails, Contacts, Admin
+│       ├── components/      layout/, ui/, EditableSection, ProjectForm, CvButton
+│       ├── context/         AdminContext, ThemeContext
+│       ├── hooks/
+│       └── content/         fallback texts
+├── tests/                   backend integration tests
+├── .github/workflows/       CI: tests + frontend build
+├── docker-compose.yml       PostgreSQL + backend + frontend
+└── netlify.toml
+```
+
+---
 
 ## Getting Started
 
-### Frontend (Next.js)
+### Everything in Docker
+
+1. Create `backend/.env` (see [backend/README_BACKEND.md](backend/README_BACKEND.md) for all variables):
+
+   ```env
+   PGDATABASE=portfolio
+   PGUSER=postgres
+   PGPASSWORD=postgres
+   ADMIN_LOGIN=admin
+   ADMIN_PASSWORD=strong_password
+   JWT_SECRET=at_least_32_characters_random_string
+   ```
+
+2. Run:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+| Service | URL |
+|---|---|
+| Website | http://localhost:3000 |
+| API docs | http://localhost:5080/docs |
+| Swagger UI | http://localhost:5080/swagger |
+| PostgreSQL | localhost:5433 |
+
+If port 3000 is busy: `FRONTEND_PORT=3001 docker compose up -d`.
+
+### Without Docker (for development)
 
 ```bash
-cd frontend
-npm install
-npm run
-```
+docker compose up -d postgres
 
-## Backend (ASP.NET Core + SQLite)
-
-```bash
 cd backend
-dotnet restore
-dotnet ef database update
 dotnet run
+
+cd frontend
+echo "VITE_BACKEND_URL=http://localhost:5000" > .env
+npm install
+npm run dev
 ```
+
+### Tests
+
+```bash
+docker compose up -d postgres
+TEST_PGPORT=5433 dotnet test tests
+```
+
+---
+
+## Frontend Environment
+
+| Variable | Description |
+|---|---|
+| `VITE_BACKEND_URL` | API base URL (`/api` when served behind a proxy) |
+| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (optional) |
+| `VITE_GOATCOUNTER_URL` | `https://<code>.goatcounter.com/count` (optional) |
+
+---
+
+MIT License.
