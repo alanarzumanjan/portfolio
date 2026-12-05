@@ -98,13 +98,7 @@ builder.Services.AddSwaggerGen(c =>
             BearerFormat = "JWT",
             Description = "Token from POST /auth/login"
         });
-        c.AddSecurityRequirement(new OpenApiSecurityRequirement
-        {
-            {
-                new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } },
-                Array.Empty<string>()
-            }
-        });
+        c.OperationFilter<ApiDocsOperationFilter>();
     }
 );
 
@@ -164,11 +158,14 @@ app.UseSwagger();
 if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 
+var siteUrl = allowedOrigins.FirstOrDefault() ?? "/";
 app.UseReDoc(c =>
 {
     c.RoutePrefix = "docs";
     c.SpecUrl = "../swagger/v1/swagger.json";
     c.DocumentTitle = "Portfolio API";
+    c.IndexStream = () => typeof(Program).Assembly.GetManifestResourceStream("redoc.html")!;
+    c.HeadContent = $"<meta name=\"site-url\" content=\"{System.Net.WebUtility.HtmlEncode(siteUrl)}\">";
 });
 
 app.UseCors("Frontend");

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>%(DocumentTitle)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    %(HeadContent)
+    <style>
+        :root {
+            --header-height: 52px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-top: var(--header-height);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+        }
+
+        .docs-header {
+            position: fixed;
+            inset: 0 0 auto 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            height: var(--header-height);
+            padding: 0 1.25rem;
+            background: var(--side);
+            border-bottom: 1px solid var(--border);
+            color: var(--side-text);
+        }
+
+        .docs-header a {
+            color: var(--side-text);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: color .2s, border-color .2s;
+        }
+
+        .docs-header a:hover {
+            color: var(--side-active);
+            border-color: var(--side-active);
+        }
+
+        .docs-title {
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: .02em;
+        }
+
+        .docs-title span {
+            color: var(--side-active);
+        }
+
+        .menu-content {
+            border-right: 1px solid var(--border);
+        }
+
+        .api-content h5,
+        .api-content h5 * {
+            color: var(--muted) !important;
+        }
+
+        .react-tabs__tab {
+            background: transparent !important;
+            border: 1px solid rgba(255, 255, 255, .15) !important;
+        }
+
+        .react-tabs__tab--selected {
+            background: rgba(255, 255, 255, .12) !important;
+            border-color: var(--right-text) !important;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--bg);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="docs-header">
+        <a id="back-link" href="/">← Back to portfolio</a>
+        <div class="docs-title">Portfolio <span>API</span></div>
+    </header>
+    <div id="redoc-container"></div>
+    <script src="redoc.standalone.js"></script>
+    <script>
+        const PALETTES = {
+            light: { bg: "#f6f8fa", side: "#ffffff", sideText: "#24292f", sideActive: "#0969da", text: "#24292f", muted: "#57606a", heading: "#1f2328", accent: "#0969da", border: "#d0d7de", code: "#eaeef2", right: "#161b22", rightText: "#c9d1d9", dark: false },
+            dark: { bg: "#0d1117", side: "#161b22", sideText: "#c9d1d9", sideActive: "#58a6ff", text: "#c9d1d9", muted: "#8b949e", heading: "#f0f6fc", accent: "#58a6ff", border: "#30363d", code: "#21262d", right: "#161b22", rightText: "#c9d1d9", dark: true },
+            choco: { bg: "#faebd7", side: "#3e322b", sideText: "#fdfaf7", sideActive: "#e2c2a2", text: "#4a3d36", muted: "#6f5d52", heading: "#1a120d", accent: "#7a5a44", border: "#a68b74", code: "#f0dcc2", right: "#3e322b", rightText: "#fdfaf7", dark: false },
+            dracula: { bg: "#282a36", side: "#21222c", sideText: "#f8f8f2", sideActive: "#bd93f9", text: "#f8f8f2", muted: "#a4a8c0", heading: "#ffffff", accent: "#bd93f9", border: "#6272a4", code: "#44475a", right: "#21222c", rightText: "#f8f8f2", dark: true },
+            ocean: { bg: "#e6f7ff", side: "#b3e5fc", sideText: "#002b36", sideActive: "#023e8a", text: "#002b36", muted: "#2f5d6b", heading: "#001219", accent: "#0077b6", border: "#90e0ef", code: "#caf0f8", right: "#002b36", rightText: "#e6f7ff", dark: false },
+            sepia: { bg: "#f4ecd8", side: "#e0c097", sideText: "#3e2c23", sideActive: "#7a4a28", text: "#5b4636", muted: "#7a6352", heading: "#3e2c23", accent: "#8b5e3c", border: "#c3a380", code: "#f7e7ce", right: "#3e2c23", rightText: "#f4ecd8", dark: false },
+            blush: { bg: "#fdf6f0", side: "#f7e8e1", sideText: "#3e3e3e", sideActive: "#b85c5c", text: "#3e3e3e", muted: "#6b5a55", heading: "#5a3e36", accent: "#b85c5c", border: "#e3c3b9", code: "#ffeae0", right: "#5a3e36", rightText: "#fdf6f0", dark: false },
+            "blush-dark": { bg: "#2e1f1f", side: "#3d2a2a", sideText: "#f9eae4", sideActive: "#e89b9b", text: "#f9eae4", muted: "#c9aaa2", heading: "#ffe3dc", accent: "#e89b9b", border: "#865d5d", code: "#5a3a3a", right: "#3d2a2a", rightText: "#f9eae4", dark: true },
+            evergreen: { bg: "#e8f5e9", side: "#a5d6a7", sideText: "#1b3b2f", sideActive: "#14532d", text: "#1b3b2f", muted: "#3e5e50", heading: "#14532d", accent: "#2e7d32", border: "#81c784", code: "#c8e6c9", right: "#1b3b2f", rightText: "#e8f5e9", dark: false },
+            "midnight-aurora": { bg: "#0b0f1a", side: "#131a2b", sideText: "#dcdcdc", sideActive: "#7df9ff", text: "#dcdcdc", muted: "#9aa4b5", heading: "#c4e2ff", accent: "#7df9ff", border: "#3c4a5d", code: "#1c2433", right: "#131a2b", rightText: "#dcdcdc", dark: true },
+            "sunset-sorbet": { bg: "#fff4e6", side: "#ffe0cc", sideText: "#5e3a2f", sideActive: "#d9544b", text: "#5e3a2f", muted: "#85594c", heading: "#a14f3f", accent: "#d9544b", border: "#f9c6aa", code: "#ffdac1", right: "#5e3a2f", rightText: "#fff4e6", dark: false },
+            matrix: { bg: "#0f0f0f", side: "#000000", sideText: "#00ff00", sideActive: "#39ff14", text: "#00ff00", muted: "#00b34a", heading: "#00ff00", accent: "#39ff14", border: "#00cc66", code: "#003300", right: "#000000", rightText: "#00ff00", dark: true },
+        };
+
+        function readTheme() {
+            try {
+                const saved = localStorage.getItem("theme");
+                if (PALETTES[saved]) return saved;
+            } catch {
+            }
+            return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+
+        function redocTheme(p) {
+            const font = "'JetBrains Mono', ui-monospace, monospace";
+            const success = p.dark ? "#3fb950" : "#1a7f37";
+            const error = p.dark ? "#f85149" : "#cf222e";
+
+            return {
+                spacing: { unit: 5, sectionHorizontal: 40, sectionVertical: 36 },
+                breakpoints: { small: "50rem", medium: "75rem", large: "105rem" },
+                colors: {
+                    tonalOffset: 0.2,
+                    primary: { main: p.accent },
+                    success: { main: success },
+                    error: { main: error },
+                    warning: { main: "#d29922" },
+                    text: { primary: p.text, secondary: p.muted },
+                    border: { dark: p.border, light: p.border },
+                    responses: {
+                        success: { color: success, backgroundColor: `${success}1f`, tabTextColor: "#3fb950" },
+                        error: { color: error, backgroundColor: `${error}1f`, tabTextColor: "#f85149" },
+                        redirect: { color: "#d29922", backgroundColor: "#d299221f", tabTextColor: "#d29922" },
+                        info: { color: p.accent, backgroundColor: `${p.accent}1f`, tabTextColor: p.accent },
+                    },
+                    http: {
+                        get: "#2f81f7",
+                        post: "#2da44e",
+                        put: "#bf8700",
+                        patch: "#8250df",
+                        delete: "#cf222e",
+                    },
+                },
+                typography: {
+                    fontSize: "14px",
+                    lineHeight: "1.6em",
+                    fontFamily: font,
+                    smoothing: "antialiased",
+                    headings: { fontFamily: font, fontWeight: "700", lineHeight: "1.4em" },
+                    code: { fontFamily: font, fontSize: "13px", color: p.accent, backgroundColor: p.code, wrap: true },
+                    links: { color: p.accent, visited: p.accent, hover: p.heading },
+                },
+                sidebar: {
+                    width: "270px",
+                    backgroundColor: p.side,
+                    textColor: p.sideText,
+                    activeTextColor: p.sideActive,
+                    groupItems: { activeBackgroundColor: "transparent", activeTextColor: p.sideActive, textTransform: "uppercase" },
+                    level1Items: { activeBackgroundColor: "transparent", activeTextColor: p.sideActive, textTransform: "none" },
+                    arrow: { size: "1.3em", color: p.sideText },
+                },
+                logo: { gutter: "0" },
+                rightPanel: { backgroundColor: p.right, textColor: p.rightText, width: "40%" },
+                codeBlock: { backgroundColor: "rgba(0, 0, 0, 0.3)" },
+                schema: {
+                    nestedBackground: p.code,
+                    linesColor: p.border,
+                    typeNameColor: p.muted,
+                    typeTitleColor: p.text,
+                    requireLabelColor: error,
+                    labelsTextSize: "0.9em",
+                },
+                fab: { backgroundColor: p.side, color: p.sideActive },
+            };
+        }
+
+        const themeName = readTheme();
+        const palette = PALETTES[themeName];
+        const root = document.documentElement.style;
+        root.setProperty("--bg", palette.bg);
+        root.setProperty("--text", palette.text);
+        root.setProperty("--side", palette.side);
+        root.setProperty("--side-text", palette.sideText);
+        root.setProperty("--side-active", palette.sideActive);
+        root.setProperty("--accent", palette.accent);
+        root.setProperty("--border", palette.border);
+        root.setProperty("--right-text", palette.rightText);
+        root.setProperty("--muted", palette.muted);
+
+        const siteUrl = document.querySelector('meta[name="site-url"]')?.content || "/";
+        document.getElementById("back-link").href = location.origin === new URL(siteUrl, location.href).origin ? "/" : siteUrl;
+
+        Redoc.init("%(SpecUrl)", {
+            theme: redocTheme(palette),
+            scrollYOffset: 52,
+            hideDownloadButton: false,
+            expandResponses: "200,201",
+            pathInMiddlePanel: false,
+            sortTagsAlphabetically: true,
+            nativeScrollbars: true,
+        }, document.getElementById("redoc-container"));
+
+        window.addEventListener("storage", e => {
+            if (e.key === "theme") location.reload();
+        });
+    </script>
+</body>
+
+</html>

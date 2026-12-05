@@ -22,6 +22,9 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [EnableRateLimiting(RateLimits.Login)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public ActionResult Login([FromBody] LoginDTO request)
     {
         var adminLogin = Environment.GetEnvironmentVariable("ADMIN_LOGIN")
