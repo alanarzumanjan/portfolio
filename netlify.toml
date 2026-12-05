@@ -3,6 +3,10 @@
   publish = "build"
   command = "npm run build"
 
+[build.environment]
+  NODE_VERSION = "22"
+  SECRETS_SCAN_OMIT_KEYS = "VITE_BACKEND_URL,VITE_TURNSTILE_SITE_KEY,VITE_GOATCOUNTER_URL"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
