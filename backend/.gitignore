@@ -1,6 +1,3 @@
-# Ignore build artifacts
-/obj
 /bin
+/obj
 .env
-
-# Ignore Database file
