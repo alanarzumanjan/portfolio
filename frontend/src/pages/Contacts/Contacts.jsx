@@ -26,7 +26,7 @@ function Contacts() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (captchaEnabled && !captchaToken) {
-            setStatus({ text: "Please confirm you are not a robot.", ok: false });
+            setStatus({ text: "Checking that you are not a robot, try again in a few seconds.", ok: false });
             return;
         }
 

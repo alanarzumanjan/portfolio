@@ -52,7 +52,7 @@ function ProjectDetails() {
         e.preventDefault();
         if (!username.trim() || !comment.trim()) return;
         if (captchaEnabled && !captchaToken) {
-            setReviewError("Please confirm you are not a robot.");
+            setReviewError("Checking that you are not a robot, try again in a few seconds.");
             return;
         }
 
