@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 public class ProjectDTO
 {
     public string? Title { get; set; }
@@ -8,4 +10,7 @@ public class ProjectDTO
     public string? ImageUrl { get; set; }
     public string? GithubUrl { get; set; }
     public string? LiveUrl { get; set; }
+
+    [MaxLength(PageSectionDefaults.MaxContentLength)]
+    public string? CaseStudy { get; set; }
 }
