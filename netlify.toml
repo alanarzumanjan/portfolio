@@ -8,6 +8,24 @@
   SECRETS_SCAN_OMIT_KEYS = "VITE_BACKEND_URL,VITE_TURNSTILE_SITE_KEY,VITE_GOATCOUNTER_URL"
 
 [[redirects]]
+  from = "/docs"
+  to = "/docs/index.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/docs/*"
+  to = "https://portfolio-cxrj.onrender.com/docs/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/swagger/v1/swagger.json"
+  to = "https://portfolio-cxrj.onrender.com/swagger/v1/swagger.json"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

@@ -1,4 +1,4 @@
-# Personal Portfolio — Fullstack Developer Website
+### Personal Portfolio — Fullstack Developer Website
 
 My personal portfolio: projects with case studies, reviews with emoji reactions, a contact form and an admin panel to edit everything without touching the code.
 
@@ -6,7 +6,7 @@ My personal portfolio: projects with case studies, reviews with emoji reactions,
 
 ---
 
-## Stack
+#### Stack
 
 | Part | Technologies |
 |---|---|
@@ -21,7 +21,7 @@ My personal portfolio: projects with case studies, reviews with emoji reactions,
 
 ---
 
-## Architecture
+#### Architecture
 
 ```mermaid
 flowchart LR
@@ -79,7 +79,7 @@ erDiagram
 
 ---
 
-## Features
+#### Features
 
 - **Projects** with categories, images stored in the database and a Markdown case study (problem, solution, challenges, what I learned).
 - **Reviews and reactions** 👍 ❤️ 😂 🔥, one vote per visitor (IP is hashed, not stored).
@@ -88,95 +88,3 @@ erDiagram
 - **Spam protection**: rate limits per IP, honeypot field, optional Cloudflare Turnstile.
 - **Themes**: 12 color themes, fully responsive layout.
 - **Analytics**: optional GoatCounter (no cookies), admin visits are not counted.
-
----
-
-## Project Structure
-
-```
-portfolio/
-├── backend/                 ASP.NET Core API (details in backend/README_BACKEND.md)
-│   ├── Controllers/
-│   ├── Data/                DbContext, migrations, seed data
-│   ├── Models/              Entities/, Dtos/Requests/, Dtos/Responses/
-│   ├── Services/            business logic
-│   └── Infrastructure/      auth, config, email, rate limiting, spam, results
-├── frontend/                React + Vite
-│   └── src/
-│       ├── pages/           Home, About, Projects, ProjectDetails, Contacts, Admin
-│       ├── components/      layout/, ui/, EditableSection, ProjectForm, CvButton
-│       ├── context/         AdminContext, ThemeContext
-│       ├── hooks/
-│       └── content/         fallback texts
-├── tests/                   backend integration tests
-├── .github/workflows/       CI: tests + frontend build
-├── docker-compose.yml       PostgreSQL + backend + frontend
-└── netlify.toml
-```
-
----
-
-## Getting Started
-
-### Everything in Docker
-
-1. Create `backend/.env` (see [backend/README_BACKEND.md](backend/README_BACKEND.md) for all variables):
-
-   ```env
-   PGDATABASE=portfolio
-   PGUSER=postgres
-   PGPASSWORD=postgres
-   ADMIN_LOGIN=admin
-   ADMIN_PASSWORD=strong_password
-   JWT_SECRET=at_least_32_characters_random_string
-   ```
-
-2. Run:
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-| Service | URL |
-|---|---|
-| Website | http://localhost:3000 |
-| API docs | http://localhost:5080/docs |
-| Swagger UI | http://localhost:5080/swagger |
-| PostgreSQL | localhost:5433 |
-
-If port 3000 is busy: `FRONTEND_PORT=3001 docker compose up -d`.
-
-### Without Docker (for development)
-
-```bash
-docker compose up -d postgres
-
-cd backend
-dotnet run
-
-cd frontend
-echo "VITE_BACKEND_URL=http://localhost:5000" > .env
-npm install
-npm run dev
-```
-
-### Tests
-
-```bash
-docker compose up -d postgres
-TEST_PGPORT=5433 dotnet test tests
-```
-
----
-
-## Frontend Environment
-
-| Variable | Description |
-|---|---|
-| `VITE_BACKEND_URL` | API base URL (`/api` when served behind a proxy) |
-| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (optional) |
-| `VITE_GOATCOUNTER_URL` | `https://<code>.goatcounter.com/count` (optional) |
-
----
-
-MIT License.
