@@ -1,6 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Models;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Controllers;
 
@@ -9,51 +9,29 @@ namespace Controllers;
 [Produces("application/json")]
 public class ReviewsController : ControllerBase
 {
-    private readonly AppDbContext _db;
-    public ReviewsController(AppDbContext db)
+    private readonly ReviewService _reviews;
+    private readonly SpamGuard _spam;
+    public ReviewsController(ReviewService reviews, SpamGuard spam)
     {
-        this._db = db;
+        this._reviews = reviews;
+        this._spam = spam;
     }
 
     [HttpPost("{project_id}")]
-    public async Task<ActionResult<Review>> AddReview(Guid project_id, [FromBody] ReviewDTO review)
+    [EnableRateLimiting(RateLimits.Reviews)]
+    public async Task<ActionResult<ReviewResponseDTO>> AddReview(Guid project_id, [FromBody] ReviewDTO review)
     {
         try
         {
-            var project = await _db.Projects.FindAsync(project_id);
-            if (project == null)
-                return NotFound();
+            var spam = await _spam.CheckAsync(review.Website, review.CaptchaToken, HttpContext);
+            if (spam == SpamCheck.CaptchaFailed)
+                return BadRequest("Captcha check failed. Try again.");
 
-            var newReview = new Review
-            {
-                Id = Guid.NewGuid(),
-                ProjectId = project_id,
-                Username = review.Username,
-                Comment = review.Comment,
-                CreatedAt = DateTime.UtcNow
-            };
+            if (spam == SpamCheck.Bot)
+                return Ok(new { message = "Review is added" });
 
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            _db.Reviews.Add(newReview);
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            var message = $"> Review '{newReview.Comment}' on {project.Title} is added";
-            Console.WriteLine(message);
-            return Ok(new
-            {
-                message,
-                data = new ReviewResponseDTO
-                {
-                    Id = newReview.Id,
-                    ProjectId = newReview.ProjectId,
-                    Username = newReview.Username,
-                    Comment = newReview.Comment,
-                    CreatedAt = newReview.CreatedAt,
-                    Reactions = new List<ReactionResponseDTO>()
-                }
-            });
-
+            var result = await _reviews.AddAsync(project_id, review);
+            return this.ToResponse(result, $"> Review '{result.Data?.Comment}' on project {project_id} is added");
         }
         catch (Exception ex)
         {
@@ -67,29 +45,8 @@ public class ReviewsController : ControllerBase
     {
         try
         {
-            var reviews = await _db.Reviews
-                .Include(r => r.Reactions)
-                .ToListAsync();
-
-            var result = reviews.Select(r => new ReviewResponseDTO
-            {
-                Id = r.Id,
-                ProjectId = r.ProjectId,
-                Username = r.Username,
-                Comment = r.Comment,
-                CreatedAt = r.CreatedAt,
-                Reactions = r.Reactions?.Select(re => new ReactionResponseDTO
-                {
-                    Id = re.Id,
-                    Emoji = re.Emoji,
-                    Count = re.Count,
-                    CreatedAt = re.CreatedAt
-                }).ToList()
-            }).ToList();
-
-            var message = $"> Reviews list is showed";
-            Console.WriteLine(message);
-            return Ok(new { message, data = result });
+            var reviews = await _reviews.GetAllAsync(VoterKey.FromRequest(HttpContext));
+            return this.ToResponse(ServiceResult<List<ReviewResponseDTO>>.Ok(reviews), "> Reviews list is showed");
         }
         catch (Exception ex)
         {
@@ -98,26 +55,14 @@ public class ReviewsController : ControllerBase
         }
     }
 
-
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id}")]
-    public async Task<ActionResult<Review>> EditReview(Guid id, [FromBody] ReviewDTO request)
+    public async Task<ActionResult<ReviewResponseDTO>> EditReview(Guid id, [FromBody] ReviewDTO request)
     {
         try
         {
-            var review = await _db.Reviews.FindAsync(id);
-            if (review == null)
-                return NotFound();
-
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            if (request.Username != null) review.Username = request.Username;
-            if (request.Comment != null) review.Comment = request.Comment;
-
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            var message = $"> Review {review.Id} is edited";
-            Console.WriteLine(message);
-            return Ok(new { message, data = review });
+            var result = await _reviews.UpdateAsync(id, request);
+            return this.ToResponse(result, $"> Review {id} is edited");
         }
         catch (Exception ex)
         {
@@ -131,32 +76,8 @@ public class ReviewsController : ControllerBase
     {
         try
         {
-            var review = await _db.Reviews
-                .Include(r => r.Reactions)
-                .FirstOrDefaultAsync(r => r.Id == id);
-
-            if (review == null)
-                return NotFound();
-
-            var result = new ReviewResponseDTO
-            {
-                Id = review.Id,
-                ProjectId = review.ProjectId,
-                Username = review.Username,
-                Comment = review.Comment,
-                CreatedAt = review.CreatedAt,
-                Reactions = review.Reactions?.Select(re => new ReactionResponseDTO
-                {
-                    Id = re.Id,
-                    Emoji = re.Emoji,
-                    Count = re.Count,
-                    CreatedAt = re.CreatedAt
-                }).ToList()
-            };
-
-            var message = $"> Review {review.Id} is showed";
-            Console.WriteLine(message);
-            return Ok(new { message, data = result });
+            var result = await _reviews.GetByIdAsync(id, VoterKey.FromRequest(HttpContext));
+            return this.ToResponse(result, $"> Review {id} is showed");
         }
         catch (Exception ex)
         {
@@ -170,30 +91,10 @@ public class ReviewsController : ControllerBase
     {
         try
         {
-            var reviews = await _db.Reviews
-                .Where(r => r.ProjectId == projectId)
-                .Include(r => r.Reactions)
-                .ToListAsync();
+            var reviews = await _reviews.GetByProjectAsync(projectId, VoterKey.FromRequest(HttpContext));
 
-            var result = reviews.Select(r => new ReviewResponseDTO
-            {
-                Id = r.Id,
-                ProjectId = r.ProjectId,
-                Username = r.Username,
-                Comment = r.Comment,
-                CreatedAt = r.CreatedAt,
-                Reactions = r.Reactions?.Select(re => new ReactionResponseDTO
-                {
-                    Id = re.Id,
-                    Emoji = re.Emoji,
-                    Count = re.Count,
-                    CreatedAt = re.CreatedAt
-                }).ToList()
-            }).ToList();
-
-            var message = $"> Reviews for project {projectId} are returned";
-            Console.WriteLine(message);
-            return Ok(result);
+            Console.WriteLine($"> Reviews for project {projectId} are returned");
+            return Ok(reviews);
         }
         catch (Exception ex)
         {
@@ -202,23 +103,14 @@ public class ReviewsController : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
-    public async Task<ActionResult<Review>> DeleteReviewById(Guid id)
+    public async Task<ActionResult<ReviewResponseDTO>> DeleteReviewById(Guid id)
     {
         try
         {
-            var review = await _db.Reviews.FindAsync(id);
-            if (review == null)
-                return NotFound();
-
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            _db.Reviews.Remove(review);
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            var message = $"> Review {review.Id} is deleted";
-            Console.WriteLine(message);
-            return Ok(new { message, data = review });
+            var result = await _reviews.DeleteAsync(id);
+            return this.ToResponse(result, $"> Review {id} is deleted");
         }
         catch (Exception ex)
         {

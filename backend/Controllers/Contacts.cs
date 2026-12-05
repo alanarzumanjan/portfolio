@@ -1,51 +1,79 @@
-using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MimeKit;
-using MailKit.Net.Smtp;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Produces("application/json")]
 public class ContactsController : ControllerBase
 {
+    private readonly ContactService _contacts;
+    private readonly SpamGuard _spam;
+
+    public ContactsController(ContactService contacts, SpamGuard spam)
+    {
+        this._contacts = contacts;
+        this._spam = spam;
+    }
+
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Contacts)]
     public async Task<ActionResult> SendMessage([FromBody] ContactsDTO form)
     {
+        var spam = await _spam.CheckAsync(form.Website, form.CaptchaToken, HttpContext);
+        if (spam == SpamCheck.CaptchaFailed)
+            return BadRequest("Captcha check failed. Try again.");
+
+        if (spam == SpamCheck.Bot)
+            return Ok(new { message = "Message received" });
+
         try
         {
-            var emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-            if (!string.IsNullOrEmpty(form.Email) && !Regex.IsMatch(form.Email, emailPattern))
-            {
-                Console.WriteLine($"Contacts email send: Invalid email format {form.Email}");
-                return BadRequest("Invalid email format.");
-            }
-
-            var emailEnv = Environment.GetEnvironmentVariable("EMAIL_ADDRESS");
-            var passwordEnv = Environment.GetEnvironmentVariable("EMAIL_PASSWORD");
-            var nameEnv = Environment.GetEnvironmentVariable("EMAIL_NAME");
-
-            var emailMessage = new MimeMessage();
-            emailMessage.From.Add(new MailboxAddress(form.Name, form.Email));
-            emailMessage.To.Add(new MailboxAddress(nameEnv, emailEnv));
-            emailMessage.Subject = "New message from portfolio";
-            emailMessage.Body = new TextPart("plain")
-            {
-                Text = $"Name: {form.Name}\nEmail: {form.Email}\nMessage: {form.Message}"
-            };
-
-            using var client = new SmtpClient();
-            await client.ConnectAsync("smtp.gmail.com", 587, false);
-            await client.AuthenticateAsync(emailEnv, passwordEnv);
-            await client.SendAsync(emailMessage);
-            await client.DisconnectAsync(true);
-
-            var message = $"Message '{form.Message}' sended with email [{form.Email}]";
-            Console.WriteLine(message);
-            return Ok(new { message });
+            var contact = await _contacts.SendAsync(form);
+            Console.WriteLine($"> Message from [{contact.Email}] is saved, email sent: {contact.EmailSent}");
+            return Ok(new { message = "Message received" });
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"❌ Failed to sending email: {ex.Message}");
-            return StatusCode(500, "Failed to sending email.");
+            Console.WriteLine($"❌ Failed to save contact message: {ex.Message}");
+            return StatusCode(500, "Failed to save message.");
         }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet]
+    public async Task<ActionResult> GetMessages()
+    {
+        var list = await _contacts.GetAllAsync();
+
+        var message = "> Contact messages list is showed";
+        Console.WriteLine(message);
+        return Ok(new { message, data = list.Messages, unread = list.Unread });
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPatch("{id}/read")]
+    public async Task<ActionResult> SetRead(Guid id, [FromBody] ContactReadDTO request)
+    {
+        var result = await _contacts.SetReadAsync(id, request.IsRead);
+        return this.ToResponse(result, "> Message status updated");
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/resend")]
+    public async Task<ActionResult> Resend(Guid id)
+    {
+        var result = await _contacts.ResendAsync(id);
+        return this.ToResponse(result, result.Data?.EmailSent == true ? "> Email sent" : "> Email failed");
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> DeleteMessage(Guid id)
+    {
+        var result = await _contacts.DeleteAsync(id);
+        return this.ToResponse(result, $"> Contact message {id} is deleted");
     }
 }

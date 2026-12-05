@@ -1,7 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Models;
-using System.Text.RegularExpressions;
 
 namespace Controllers;
 
@@ -10,39 +8,22 @@ namespace Controllers;
 [Produces("application/json")]
 public class ProjectsController : ControllerBase
 {
-    private readonly AppDbContext _db;
-    public ProjectsController(AppDbContext db)
+    private readonly ProjectService _projects;
+    private readonly ImageService _images;
+    public ProjectsController(ProjectService projects, ImageService images)
     {
-        this._db = db;
+        this._projects = projects;
+        this._images = images;
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<ActionResult<Project>> AddProject([FromBody] ProjectDTO request)
+    public async Task<ActionResult<ProjectResponseDTO>> AddProject([FromBody] ProjectDTO request)
     {
         try
         {
-            var project = new Project
-            {
-                Id = Guid.NewGuid(),
-                Title = request.Title,
-                Description = request.Description,
-                Languages = request.Languages,
-                Category = request.Category,
-                Technologies = request.Technologies,
-                ImageUrl = request.ImageUrl,
-                GithubUrl = request.GithubUrl,
-                LiveUrl = request.LiveUrl,
-                Reviews = new List<Review>()
-            };
-
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            _db.Projects.Add(project);
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            var message = $"> Project {project.Title} is added";
-            Console.WriteLine(message);
-            return Ok(new { message, data = project });
+            var result = await _projects.CreateAsync(request);
+            return this.ToResponse(result, $"> Project {result.Data?.Title} is added");
         }
         catch (Exception ex)
         {
@@ -51,33 +32,14 @@ public class ProjectsController : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id}")]
-    public async Task<ActionResult<Project>> PatchProject(Guid id, [FromBody] ProjectDTO request)
+    public async Task<ActionResult<ProjectResponseDTO>> PatchProject(Guid id, [FromBody] ProjectDTO request)
     {
         try
         {
-            var project = await _db.Projects.FindAsync(id);
-
-            if (project == null)
-                return NotFound();
-
-            var message = $"> Project {project.Title} is edited";
-
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            if (request.Title != null) project.Title = request.Title;
-            if (request.Description != null) project.Description = request.Description;
-            if (request.Languages != null) project.Languages = request.Languages;
-            if (request.Category != null) project.Category = request.Category;
-            if (request.Technologies != null) project.Technologies = request.Technologies;
-            if (request.GithubUrl != null) project.GithubUrl = request.GithubUrl;
-            if (request.LiveUrl != null) project.LiveUrl = request.LiveUrl;
-            if (request.ImageUrl != null) project.ImageUrl = request.ImageUrl;
-
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            Console.WriteLine(message);
-            return Ok(new { message, data = project });
+            var result = await _projects.UpdateAsync(id, request);
+            return this.ToResponse(result, $"> Project {result.Data?.Title} is edited");
         }
         catch (Exception ex)
         {
@@ -87,18 +49,12 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Project>>> GetProjects()
+    public async Task<ActionResult<List<ProjectResponseDTO>>> GetProjects()
     {
         try
         {
-            var projects = await _db.Projects
-             .Include(p => p.Reviews)
-             .ThenInclude(r => r.Reactions)
-             .ToListAsync();
-
-            var message = $"> Projects list is showed";
-            Console.WriteLine(message);
-            return Ok(new { message, data = projects });
+            var projects = await _projects.GetAllAsync();
+            return this.ToResponse(ServiceResult<List<ProjectResponseDTO>>.Ok(projects), "> Projects list is showed");
         }
         catch (Exception ex)
         {
@@ -108,23 +64,12 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Project>> GetProjectById(Guid id)
+    public async Task<ActionResult<ProjectResponseDTO>> GetProjectById(Guid id)
     {
         try
         {
-            var project = await _db.Projects
-                .Include(p => p.Reviews)
-                .ThenInclude(r => r.Reactions)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (project == null)
-            {
-                return NotFound();
-            }
-
-            var message = $"> Project {project.Title} is showed";
-            Console.WriteLine(message);
-            return Ok(new { message, data = project });
+            var result = await _projects.GetByIdAsync(id);
+            return this.ToResponse(result, $"> Project {result.Data?.Title} is showed");
         }
         catch (Exception ex)
         {
@@ -138,24 +83,13 @@ public class ProjectsController : ControllerBase
     {
         try
         {
-            var project = await _db.Projects.FindAsync(id);
-            if (project == null || string.IsNullOrWhiteSpace(project.GithubUrl))
-                return NotFound("Project or GitHub URL not found");
+            var result = await _projects.GetReadmeAsync(id);
+            if (result.Status != ResultStatus.Ok)
+                return this.ToResponse(result, "");
 
-            var match = Regex.Match(project.GithubUrl, @"github\.com/([^/]+)/([^/]+)");
-            if (!match.Success)
-                return BadRequest("Invalid GitHub URL");
-
-            var username = match.Groups[1].Value;
-            var repo = match.Groups[2].Value;
-
-            var readmeUrl = $"https://raw.githubusercontent.com/{username}/{repo}/main/README.md";
-
-            using var httpClient = new HttpClient();
-            var readme = await httpClient.GetStringAsync(readmeUrl);
-            var message = $"Readme for id:{project.Id} showed";
+            var message = $"Readme for id:{id} showed";
             Console.WriteLine(message);
-            return Ok(new { message, content = readme });
+            return Ok(new { message, content = result.Data });
         }
         catch (Exception ex)
         {
@@ -164,29 +98,43 @@ public class ProjectsController : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
-    public async Task<ActionResult<Project>> DeleteProject(Guid id)
+    public async Task<ActionResult<ProjectResponseDTO>> DeleteProject(Guid id)
     {
         try
         {
-            var project = await _db.Projects.FindAsync(id);
-
-            if (project == null)
-                return NotFound();
-
-            using var transaction = await _db.Database.BeginTransactionAsync();
-            _db.Projects.Remove(project);
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            var message = $"> Project {project.Title} is deleted";
-            Console.WriteLine(message);
-            return Ok(new { message, data = project });
+            var result = await _projects.DeleteAsync(id);
+            return this.ToResponse(result, $"> Project {result.Data?.Title} is deleted");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"❌ Failed to delete project: {ex.Message}");
             return StatusCode(500, "Failed to delete project.");
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("image")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(ImageService.MaxImageSize + 1024 * 1024)]
+    public async Task<ActionResult> UploadImage(IFormFile file)
+    {
+        try
+        {
+            var (image, error) = await _images.SaveAsync(file);
+            if (image == null)
+                return BadRequest(error);
+
+            var imageUrl = ImageService.ToUrl(image.Id);
+            var message = $"> Image {imageUrl} is uploaded ({image.Size / 1024} KB)";
+            Console.WriteLine(message);
+            return Ok(new { message, data = new { imageUrl } });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ Failed to upload image: {ex.Message}");
+            return StatusCode(500, "Failed to upload image.");
         }
     }
 }

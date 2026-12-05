@@ -1,33 +1,110 @@
 using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-using AspNetCoreRateLimit;
 
 Console.OutputEncoding = Encoding.UTF8;
 
+EnvLoader.Load();
+
 var builder = WebApplication.CreateBuilder(args);
+var isDevelopment = builder.Environment.IsDevelopment();
 
-// Download database connection variables from .env
-var connectionString = DbConnectionService.TestDatabaseConnection();
-
-// Connect EF Core + SQLite
+// Connect EF Core + PostgreSQL
+var connectionString = DbConnectionService.GetConnectionString(isDevelopment);
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseNpgsql(connectionString, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+
+// Admin authentication (JWT in httpOnly cookie or Bearer header)
+var jwtService = new JwtService();
+builder.Services.AddSingleton(jwtService);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = jwtService.ValidationParameters;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (!string.IsNullOrEmpty(context.Token) || context.Request.Headers.ContainsKey("Authorization"))
+                    return Task.CompletedTask;
+
+                var request = context.Request;
+                var isSafeMethod = HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);
+                var hasCsrfHeader = request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
+                if (request.Cookies.TryGetValue(JwtService.CookieName, out var token) && (isSafeMethod || hasCsrfHeader))
+                    context.Token = token;
+
+                return Task.CompletedTask;
+            }
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddEmailSender();
+builder.Services.AddScoped<ImageService>();
+builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<ReactionService>();
+builder.Services.AddScoped<ContactService>();
+builder.Services.AddScoped<SectionService>();
+builder.Services.AddScoped<DocumentService>();
+builder.Services.AddScoped<SpamGuard>();
+builder.Services.AddSingleton<ICaptchaVerifier, TurnstileVerifier>();
+builder.Services.AddHttpClient("github", client =>
+{
+    client.BaseAddress = new Uri("https://raw.githubusercontent.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("portfolio-api");
+});
+builder.Services.AddHttpClient(TurnstileVerifier.ClientName, client =>
+{
+    client.BaseAddress = new Uri("https://challenges.cloudflare.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
+// Real client IP behind reverse proxy (Nginx, Cloudflare, Render...)
+var trustProxyHeaders = Environment.GetEnvironmentVariable("TRUST_PROXY_HEADERS") == "true";
+if (trustProxyHeaders)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
 
 // IP Connection Limiting
 builder.Services.AddMemoryCache();
-builder.Services.Configure<IpRateLimitOptions>(builder.Configuration.GetSection("IpRateLimiting"));
-builder.Services.AddInMemoryRateLimiting();
-builder.Services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+builder.Services.AddPortfolioRateLimits();
 builder.Services.AddEndpointsApiExplorer();
-// Loging
-builder.Services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
-builder.Services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
 
 // Connect Swagger
 builder.Services.AddSwaggerGen(c =>
     {
-        c.SwaggerDoc("v1", new OpenApiInfo { Title = "Portfolio API", Version = "v1" });
+        c.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title = "Portfolio API",
+            Version = "v1",
+            Description = "REST API of Alan Arzumanjan's portfolio: projects, reviews with reactions, contact form, editable page sections and CV. Admin endpoints need JWT from POST /auth/login."
+        });
+        c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Token from POST /auth/login"
+        });
+        c.AddSecurityRequirement(new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } },
+                Array.Empty<string>()
+            }
+        });
     }
 );
 
@@ -37,59 +114,74 @@ builder.Services.AddHealthChecks()
 
 builder.Services.AddControllers();
 
-// builder.Logging.ClearProviders(); // Clear Logs
-var frontendOrigin = Environment.GetEnvironmentVariable("ALLOWED_FRONTEND_PORT") ?? "https://localhost:3000";
-
 // CORS for Frontend
+var allowedOrigins = (Environment.GetEnvironmentVariable("ALLOWED_FRONTEND_ORIGIN") ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+if (!isDevelopment && allowedOrigins.Length == 0)
+    Console.WriteLine("⚠️ ALLOWED_FRONTEND_ORIGIN is not set. Frontend requests will be blocked by CORS.");
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("FrontendOnly", builder =>
+    options.AddPolicy("Frontend", policy =>
     {
-        builder.WithOrigins(frontendOrigin)
-               .AllowAnyMethod()
-               .AllowAnyHeader();
+        if (isDevelopment)
+            policy.SetIsOriginAllowed(_ => true);
+        else
+            policy.WithOrigins(allowedOrigins);
+
+        policy.AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
 var app = builder.Build();
 
-// Connect Swagger UI in Development
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    Console.WriteLine("✅ Database migrations applied.");
+
+    var webRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+    var images = scope.ServiceProvider.GetRequiredService<ImageService>();
+    await images.ImportFromFolderAsync(webRoot);
+    await images.DeleteOrphansAsync();
+
+    var documents = scope.ServiceProvider.GetRequiredService<DocumentService>();
+    await documents.ImportCvFromFolderAsync(webRoot);
+}
+
+if (trustProxyHeaders)
+    app.UseForwardedHeaders();
+
+// Swagger UI with "Try it out" only in Development, read-only ReDoc docs everywhere
+if (app.Environment.IsDevelopment())
     app.UseMiddleware<SwaggerAuth>();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-} // for swagger acces: $env:ASPNETCORE_ENVIRONMENT = "Development" dotnet run
 
-// Apply CORS based on environment
+app.UseSwagger();
 if (app.Environment.IsDevelopment())
-{
-    app.UseCors(policy =>
-        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
-}
-else
-{
-    app.UseCors("FrontendOnly");
-}
+    app.UseSwaggerUI();
 
-app.UseIpRateLimiting();
-app.Use(async (context, next) =>
+app.UseReDoc(c =>
 {
-    await next();
-
-    if (context.Response.StatusCode == 429)
-    {
-        await context.Response.WriteAsync("Rate limit exceeded. Please wait a 10 minute.");
-        Console.WriteLine("User: Rate limit exceeded. Please wait a 10 minute.");
-    }
+    c.RoutePrefix = "docs";
+    c.SpecUrl = "../swagger/v1/swagger.json";
+    c.DocumentTitle = "Portfolio API";
 });
+
+app.UseCors("Frontend");
+app.UseRateLimiter();
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
 app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapControllers();
-// For Hosting:
-app.Run($"http://0.0.0.0:{port}");
 
-// For Local Testing
-// app.Run("http://localhost:5000/");
+Console.WriteLine($"🚀 Environment: {app.Environment.EnvironmentName}");
+await app.RunAsync($"http://0.0.0.0:{port}");
+
+public partial class Program { }
