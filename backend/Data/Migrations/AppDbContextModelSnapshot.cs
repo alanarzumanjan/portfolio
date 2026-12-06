@@ -135,6 +135,39 @@ namespace backend.Data.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("Models.ProjectGalleryImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchitecture")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "SortOrder");
+
+                    b.ToTable("ProjectGalleryImages");
+                });
+
             modelBuilder.Entity("Models.ProjectImage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -240,6 +273,17 @@ namespace backend.Data.Migrations
                     b.HasIndex("ProjectId");
 
                     b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("Models.ProjectGalleryImage", b =>
+                {
+                    b.HasOne("Models.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
                 });
 
             modelBuilder.Entity("Models.Reaction", b =>

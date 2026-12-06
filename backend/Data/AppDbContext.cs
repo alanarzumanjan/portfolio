@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<ProjectImage> ProjectImages { get; set; }
     public DbSet<ReactionVote> ReactionVotes { get; set; }
     public DbSet<Document> Documents { get; set; }
+    public DbSet<ProjectGalleryImage> ProjectGalleryImages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -64,6 +65,16 @@ public class AppDbContext : DbContext
             e.Property(d => d.Key).HasMaxLength(50);
             e.Property(d => d.FileName).HasMaxLength(200);
             e.Property(d => d.ContentType).HasMaxLength(100);
+        });
+
+        builder.Entity<ProjectGalleryImage>(e =>
+        {
+            e.Property(g => g.Caption).HasMaxLength(ProjectGalleryImage.MaxCaptionLength);
+            e.HasIndex(g => new { g.ProjectId, g.SortOrder });
+            e.HasOne(g => g.Project)
+                .WithMany()
+                .HasForeignKey(g => g.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

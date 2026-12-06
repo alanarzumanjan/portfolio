@@ -50,6 +50,7 @@ builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<ReactionService>();
 builder.Services.AddScoped<ContactService>();
 builder.Services.AddScoped<DocumentService>();
+builder.Services.AddScoped<GalleryService>();
 builder.Services.AddScoped<SpamGuard>();
 builder.Services.AddSingleton<ICaptchaVerifier, TurnstileVerifier>();
 builder.Services.AddHttpClient("github", client =>

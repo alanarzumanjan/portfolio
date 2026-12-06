@@ -2,15 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const VISIBLE = 5;
-const CHIP = "rounded-full border border-line px-3 py-1 text-xs font-medium";
+const CHIP = "inline-flex items-center rounded-full border border-line px-3 py-1 font-mono text-xs font-medium";
 
-function ConceptCard({ group, icon: Icon, projectIds }) {
+function ConceptCard({ group, icon: Icon }) {
     const [expanded, setExpanded] = useState(false);
     const hidden = group.items.length - VISIBLE;
     const items = expanded ? group.items : group.items.slice(0, VISIBLE);
 
     return (
-        <article className="card flex flex-col gap-4 p-5">
+        <article className="card lift flex h-full flex-col gap-4 p-5">
             <h3 className="flex items-center gap-2.5 text-lg font-semibold">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-btn text-hover">
                     <Icon className="h-5 w-5" />
@@ -38,16 +38,15 @@ function ConceptCard({ group, icon: Icon, projectIds }) {
             </ul>
 
             {group.usedIn.length > 0 && (
-                <p className="mt-auto text-sm leading-relaxed text-muted">
+                <p className="mt-auto border-t border-line pt-3 text-sm leading-relaxed text-muted">
                     Used in:{" "}
                     {group.usedIn.map((use, i) => {
-                        const id = use.project ? projectIds[use.project] : null;
                         const label = use.note ? `${use.title} (${use.note})` : use.title;
                         return (
                             <span key={use.title}>
                                 {i > 0 && ", "}
-                                {id
-                                    ? <Link className="font-medium text-heading underline decoration-line underline-offset-2 transition-colors hover:text-hover" to={`/projects/${id}`}>{label}</Link>
+                                {use.slug
+                                    ? <Link className="font-medium text-heading underline decoration-line underline-offset-2 transition-colors hover:text-hover" to={`/projects/${use.slug}`}>{label}</Link>
                                     : label}
                             </span>
                         );

@@ -21,7 +21,8 @@ export default {
                 chip: "var(--category-btn-color)",
             },
             fontFamily: {
-                sans: ["'JetBrains Mono Variable'", ...defaultTheme.fontFamily.mono],
+                sans: ["'Inter Variable'", ...defaultTheme.fontFamily.sans],
+                mono: ["'JetBrains Mono Variable'", ...defaultTheme.fontFamily.mono],
             },
             boxShadow: {
                 theme: "var(--shadow)",

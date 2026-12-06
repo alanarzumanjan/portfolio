@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAdmin } from "../../context/AdminContext.jsx";
 import ProjectForm, { CATEGORIES } from "../../components/ProjectForm/ProjectForm.jsx";
-import ProjectImage from "../../components/ui/ProjectImage.jsx";
+import ProjectCard from "../../components/project/ProjectCard.jsx";
 
 function Projects() {
     const [projects, setProjects] = useState([]);
@@ -78,42 +77,9 @@ function Projects() {
             ) : (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {filtered.map((project, index) => (
-                        <article
-                            key={project.id}
-                            className="card group flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1 animate-fade-up"
-                            style={{ animationDelay: `${Math.min(index, 8) * 0.07}s` }}
-                        >
-                            <Link to={`/projects/${project.id}`} className="block overflow-hidden">
-                                <ProjectImage
-                                    src={project.imageUrl}
-                                    alt={project.title}
-                                    className="aspect-video w-full transition-transform duration-500 group-hover:scale-105"
-                                />
-                            </Link>
-
-                            <div className="flex flex-1 flex-col gap-3 p-5">
-                                <h2 className="text-lg font-semibold leading-snug">{project.title}</h2>
-                                <p className="line-clamp-3 text-sm leading-relaxed" title={project.description}>
-                                    {project.description}
-                                </p>
-                                {project.languages && (
-                                    <p className="text-sm font-semibold">{project.languages}</p>
-                                )}
-
-                                <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                                    {isAdmin && (
-                                        <button className="btn px-3 py-1.5" onClick={() => setEditing(project)}>Edit</button>
-                                    )}
-                                    {project.liveUrl && (
-                                        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn px-3 py-1.5">Live</a>
-                                    )}
-                                    {project.githubUrl && (
-                                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn px-3 py-1.5">Repo</a>
-                                    )}
-                                    <Link to={`/projects/${project.id}`} className="btn px-3 py-1.5">Read more</Link>
-                                </div>
-                            </div>
-                        </article>
+                        <div key={project.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(index, 8) * 0.07}s` }}>
+                            <ProjectCard project={project} onEdit={isAdmin ? setEditing : undefined} />
+                        </div>
                     ))}
                 </div>
             )}

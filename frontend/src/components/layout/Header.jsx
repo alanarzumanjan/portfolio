@@ -2,12 +2,13 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useState } from "react";
 import ThemeSwitcher from "./ThemeSwitcher.jsx";
 import { useAdmin } from "../../context/AdminContext.jsx";
+import { DownloadIcon } from "../ui/Icons.jsx";
 
 const LINKS = [
     { to: "/home", label: "Home" },
     { to: "/projects", label: "Projects" },
-    { to: "/contacts", label: "Contacts" },
     { to: "/about", label: "About" },
+    { to: "/contacts", label: "Contact" },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -16,6 +17,12 @@ const linkClass = ({ isActive }) =>
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
     const { isAdmin, logout, unread } = useAdmin();
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const location = useLocation();
+
+    useEffect(() => {
+        setIsOpen(false);
+    }, [location.pathname]);
 
     const messagesLink = (
         <NavLink to="/admin/messages" className={linkClass}>
@@ -27,17 +34,12 @@ function Header() {
             </span>
         </NavLink>
     );
-    const location = useLocation();
-
-    useEffect(() => {
-        setIsOpen(false);
-    }, [location.pathname]);
 
     return (
         <header className="sticky top-0 z-40 border-b border-line bg-surface">
-            <div className="container-page flex h-16 items-center justify-between gap-4">
-                <NavLink to="/home" className="shrink-0 text-xl font-bold tracking-tight text-fg">
-                    maindeline
+            <div className="container-page flex h-16 items-center justify-between gap-3">
+                <NavLink to="/home" className="shrink-0 font-mono text-lg font-bold tracking-tight text-fg sm:text-xl">
+                    Alan Arzumanjan
                 </NavLink>
 
                 <nav className="hidden items-center gap-1 md:flex">
@@ -51,7 +53,11 @@ function Header() {
                 </nav>
 
                 <div className="flex items-center gap-2">
-                    <ThemeSwitcher className="max-w-[8.5rem]" />
+                    <ThemeSwitcher className="hidden max-w-[8.5rem] sm:block" />
+                    <a className="btn btn-accent px-3 sm:px-4" href={`${backendUrl}/cv`} download>
+                        <DownloadIcon className="h-4 w-4" />
+                        Resume
+                    </a>
                     <button
                         className="btn h-10 w-10 p-0 text-xl md:hidden"
                         onClick={() => setIsOpen(!isOpen)}
@@ -70,6 +76,7 @@ function Header() {
                             <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>
                         ))}
                         {isAdmin && messagesLink}
+                        <ThemeSwitcher className="mt-2 w-full sm:hidden" />
                         {isAdmin && (
                             <button className="btn mt-1 w-full" onClick={() => { logout(); setIsOpen(false); }}>Logout</button>
                         )}

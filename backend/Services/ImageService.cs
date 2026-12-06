@@ -91,7 +91,8 @@ public class ImageService
         if (!TryGetId(url, out var id))
             return;
 
-        var stillUsed = await _db.Projects.AnyAsync(p => p.ImageUrl == url);
+        var stillUsed = await _db.Projects.AnyAsync(p => p.ImageUrl == url)
+            || await _db.ProjectGalleryImages.AnyAsync(g => g.ImageId == id);
         if (stillUsed)
             return;
 
@@ -111,6 +112,11 @@ public class ImageService
             .Select(url => TryGetId(url, out var id) ? id : Guid.Empty)
             .Where(id => id != Guid.Empty)
             .ToHashSet();
+
+        var galleryIds = await _db.ProjectGalleryImages
+            .Select(g => g.ImageId)
+            .ToListAsync();
+        usedIds.UnionWith(galleryIds);
 
         var threshold = DateTime.UtcNow.AddHours(-1);
         var orphans = await _db.ProjectImages

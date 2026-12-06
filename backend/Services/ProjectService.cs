@@ -104,9 +104,16 @@ public class ProjectService
         if (project == null)
             return ServiceResult<ProjectResponseDTO>.NotFound("Project not found.");
 
+        var galleryImageIds = await _db.ProjectGalleryImages
+            .Where(g => g.ProjectId == id)
+            .Select(g => g.ImageId)
+            .ToListAsync();
+
         _db.Projects.Remove(project);
         await _db.SaveChangesAsync();
         await _images.DeleteIfUnusedAsync(project.ImageUrl);
+        foreach (var imageId in galleryImageIds)
+            await _images.DeleteIfUnusedAsync(ImageService.ToUrl(imageId));
 
         return ServiceResult<ProjectResponseDTO>.Ok(ProjectResponseDTO.From(project));
     }

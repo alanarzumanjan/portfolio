@@ -4,11 +4,33 @@ export const HOME = {
     tagline: "Open to software roles and freelance projects. Let's talk!",
 };
 
+export const STATS = [
+    { value: "7 months", label: "commercial backend" },
+    { value: "2 years", label: "freelance" },
+    { value: "1,300+", label: "GitHub contributions" },
+    { value: "73", label: "automated tests" },
+];
+
+export const SOCIALS = [
+    { name: "GitHub", href: "https://github.com/alanarzumanjan" },
+    { name: "LinkedIn", href: "https://www.linkedin.com/in/alan-arzumanjan/" },
+    { name: "Telegram", href: "https://t.me/maindeline" },
+];
+
+export const TECH_STACK = [
+    { title: "Languages", items: ["Python", "C#", "TypeScript", "JavaScript", "C / C++", "SQL"] },
+    { title: "Backend", items: ["ASP.NET Core", "EF Core", "FastAPI", "Flask", "SQLAlchemy", "SignalR", "REST", "WebSocket", "JWT"] },
+    { title: "Databases", items: ["PostgreSQL", "MongoDB", "Redis", "MySQL / MariaDB", "SQLite"] },
+    { title: "DevOps", items: ["Docker", "Docker Compose", "Nginx", "GitHub Actions", "Cloudflare", "Linux", "VPS"] },
+    { title: "Frontend & Testing", items: ["React", "Next.js", "Vite", "Tailwind CSS", "xUnit", "pytest"] },
+];
+
 export const EXPERIENCE = [
     {
         role: "Backend Developer",
         company: "SIA CyberFork (tt.lv)",
         period: "Mar 2025 – Sep 2025",
+        summary: "Backend of a Latvian marketplace: REST API, real-time chat, shipping integrations.",
         points: [
             "Backend of tt.lv, a Latvian marketplace: listings, chat, payments, shipping",
             "REST API on Flask, Flask-RESTX, SQLAlchemy, Marshmallow; PostgreSQL + MongoDB",
@@ -20,6 +42,7 @@ export const EXPERIENCE = [
         role: "Freelance Software Developer",
         company: "Self-employed",
         period: "Dec 2024 – Present",
+        summary: "Websites, admin panels, automation scripts and Telegram bots for small businesses.",
         points: [
             "Websites for small businesses: landing pages, e-shops, admin panels (React, Next.js, FastAPI)",
             "Automation scripts and Telegram bots, incl. OpenAI API integration (aiogram, APScheduler)",
@@ -30,6 +53,7 @@ export const EXPERIENCE = [
         role: "Web Development Apprentice",
         company: "Scandiweb",
         period: "Jun 2023 – Aug 2023",
+        summary: "Product list app and a news site on HTML, CSS, JavaScript, PHP and MySQL.",
         points: [
             "Built a product list app (add and mass-delete products) and a news site that pulls articles from an external API",
             "HTML, CSS, JavaScript and PHP; MySQL / MariaDB for storing articles",
@@ -40,18 +64,20 @@ export const EXPERIENCE = [
 ];
 
 export const SKILLS = [
-    { title: "Programming Languages", items: ["C / C++ / C#", "Python", "Rust"] },
-    { title: "Web", items: ["HTML / CSS", "React (JavaScript / TypeScript)", "Next.js"] },
-    { title: "Databases", items: ["PostgreSQL", "MongoDB", "MySQL", "Redis"] },
+    { title: "Programming Languages", items: ["Python", "C / C++ / C#", "TypeScript / JavaScript", "Rust"] },
+    { title: "Backend", items: ["ASP.NET Core, EF Core", "FastAPI, Flask, SQLAlchemy", "SignalR, WebSocket", "REST APIs, JWT, Swagger"] },
+    { title: "Databases", items: ["PostgreSQL", "MongoDB", "MySQL / MariaDB", "Redis"] },
+    { title: "DevOps", items: ["Docker, Docker Compose", "Nginx, Cloudflare", "GitHub Actions (CI/CD)", "Linux, VPS"] },
+    { title: "Web", items: ["HTML / CSS", "React, Next.js", "Vite, Tailwind CSS"] },
     {
         title: "Tools & Platforms",
-        items: ["Git, GitHub, Bitbucket", "Kanban / Jira, Notion, Obsidian", "Docker, PgAdmin, DBeaver, Arduino", "Postman, Swagger, Makefiles"],
+        items: ["Git, GitHub, Bitbucket", "Kanban / Jira, Notion, Obsidian", "PgAdmin, DBeaver, Arduino", "Postman, Makefiles"],
     },
-    { title: "Languages", items: ["Russian — Native", "Latvian — Intermediate", "English — Intermediate"] },
+    { title: "Languages", items: ["Russian — Native", "Latvian — B2 (Intermediate)", "English — B1 (Intermediate)"] },
 ];
 
 export const ABOUT = [
-    "My name is Alan Arzumanjan, and I’m a Computer Science (BSc) student at the Transport and Telecommunication Institute (TSI) in Riga. Arch Linux my primary operating system.",
+    "My name is Alan Arzumanjan, and I’m a Computer Science (BSc) student at the Transport and Telecommunication Institute (TSI) in Riga. Arch Linux is my primary operating system.",
     "I’m passionate about software development and eager to grow professionally in this field. I enjoy solving complex problems, writing clean and readable code, and crafting intuitive user interfaces.",
     "I’m a fast learner, a great team player, and always see tasks through to the end. My goal is to gain hands-on experience, contribute to real-world projects, master modern technologies, and continuously improve — both technically and personally.",
 ];
@@ -81,8 +107,8 @@ export const CONCEPT_GROUPS = [
         ],
         usedIn: [
             { title: "tt.lv", note: "JWT" },
-            { title: "Pet Center", project: "Pet Center", note: "JWT, AES" },
-            { title: "Smart Shelter", project: "Smart Shelter IoT", note: "RBAC" },
+            { title: "Pet Center", slug: "pet-center", note: "JWT, AES" },
+            { title: "Smart Shelter", slug: "smart-shelter", note: "RBAC" },
         ],
     },
     {
@@ -100,7 +126,7 @@ export const CONCEPT_GROUPS = [
         ],
         usedIn: [
             { title: "tt.lv" },
-            { title: "Smart Shelter", project: "Smart Shelter IoT" },
+            { title: "Smart Shelter", slug: "smart-shelter" },
         ],
     },
     {
@@ -120,7 +146,7 @@ export const CONCEPT_GROUPS = [
         ],
         usedIn: [
             { title: "tt.lv", note: "WebSocket chat" },
-            { title: "Smart Shelter", project: "Smart Shelter IoT", note: "SignalR" },
+            { title: "Smart Shelter", slug: "smart-shelter", note: "SignalR" },
         ],
     },
     {
@@ -134,7 +160,6 @@ export const CONCEPT_GROUPS = [
             "TDD",
             "E2E testing",
             "Regression & smoke testing",
-            "Playwright",
             "Cypress",
             "Git Flow / GitHub Flow (rebase, stash)",
             "Agile / Scrum",
@@ -146,8 +171,8 @@ export const CONCEPT_GROUPS = [
             "Frontend performance (lazy loading, tree shaking, virtualization)",
         ],
         usedIn: [
-            { title: "Smart Shelter", project: "Smart Shelter IoT", note: "73 xUnit tests, CI/CD" },
-            { title: "filenorm", project: "filenorm — File Normalizer CLI", note: "pytest, CI" },
+            { title: "Smart Shelter", slug: "smart-shelter", note: "73 xUnit tests, CI/CD" },
+            { title: "filenorm", slug: "filenorm", note: "pytest, CI" },
         ],
     },
 ];

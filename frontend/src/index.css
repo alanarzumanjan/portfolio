@@ -261,8 +261,15 @@ body.theme-sunset-sorbet {
 
     h1,
     h2,
-    h3 {
-        @apply text-heading;
+    h3,
+    h4 {
+        @apply font-mono text-heading;
+    }
+
+    button,
+    select,
+    nav {
+        @apply font-mono;
     }
 
     p {
@@ -276,11 +283,31 @@ body.theme-sunset-sorbet {
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-btn px-4 py-2 text-sm font-medium text-link transition-colors duration-200 hover:bg-hover disabled:cursor-default disabled:opacity-60;
+        @apply font-mono inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-btn px-4 py-2 text-sm font-medium text-link transition-colors duration-200 hover:bg-hover disabled:cursor-default disabled:opacity-60;
     }
 
     .btn-active {
         @apply bg-hover text-white;
+    }
+
+    .btn-accent {
+        @apply border-hover bg-hover text-white hover:brightness-110;
+    }
+
+    .chip {
+        @apply inline-flex items-center rounded-full border border-line px-3 py-1 font-mono text-xs font-medium text-muted;
+    }
+
+    .lift {
+        @apply transition duration-300 hover:-translate-y-1 hover:shadow-theme;
+    }
+
+    .reveal {
+        @apply translate-y-4 opacity-0 transition duration-700 ease-out;
+    }
+
+    .reveal.is-visible {
+        @apply translate-y-0 opacity-100;
     }
 
     .card {
@@ -301,5 +328,28 @@ body.theme-sunset-sorbet {
 
     .error-text {
         @apply text-sm text-red-500;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+
+    .lift:hover {
+        transform: none;
     }
 }

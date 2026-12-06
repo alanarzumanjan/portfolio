@@ -4,6 +4,7 @@ using Models;
 public class DocumentService
 {
     public const string CvKey = "cv";
+    public const string AvatarKey = "avatar";
     public const long MaxPdfSize = 5 * 1024 * 1024;
 
     private readonly AppDbContext _db;
@@ -54,7 +55,27 @@ public class DocumentService
         if (!IsPdf(data))
             return ServiceResult<DocumentInfoDTO>.BadRequest("File content is not a valid PDF.");
 
-        var document = await SaveAsync(key, Path.GetFileName(file.FileName), data);
+        var document = await SaveAsync(key, Path.GetFileName(file.FileName), "application/pdf", data);
+        return ServiceResult<DocumentInfoDTO>.Ok(DocumentInfoDTO.From(document));
+    }
+
+    public async Task<ServiceResult<DocumentInfoDTO>> SaveImageAsync(string key, IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return ServiceResult<DocumentInfoDTO>.BadRequest("File is empty.");
+
+        if (file.Length > ImageService.MaxImageSize)
+            return ServiceResult<DocumentInfoDTO>.BadRequest("File is too large. Max 5 MB.");
+
+        using var memory = new MemoryStream();
+        await file.CopyToAsync(memory);
+        var data = memory.ToArray();
+
+        var contentType = ImageService.DetectContentType(data);
+        if (contentType == null)
+            return ServiceResult<DocumentInfoDTO>.BadRequest("Only .png, .jpg, .jpeg, .webp are allowed.");
+
+        var document = await SaveAsync(key, Path.GetFileName(file.FileName), contentType, data);
         return ServiceResult<DocumentInfoDTO>.Ok(DocumentInfoDTO.From(document));
     }
 
@@ -78,11 +99,11 @@ public class DocumentService
             return;
         }
 
-        await SaveAsync(CvKey, Path.GetFileName(path), data);
+        await SaveAsync(CvKey, Path.GetFileName(path), "application/pdf", data);
         Console.WriteLine($"📦 Imported CV {Path.GetFileName(path)} into database");
     }
 
-    private async Task<Document> SaveAsync(string key, string fileName, byte[] data)
+    private async Task<Document> SaveAsync(string key, string fileName, string contentType, byte[] data)
     {
         var document = await _db.Documents.FindAsync(key);
         if (document == null)
@@ -92,7 +113,7 @@ public class DocumentService
         }
 
         document.FileName = fileName;
-        document.ContentType = "application/pdf";
+        document.ContentType = contentType;
         document.Data = data;
         document.Size = data.LongLength;
         document.UpdatedAt = DateTime.UtcNow;

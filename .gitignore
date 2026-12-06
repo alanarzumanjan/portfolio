@@ -3,3 +3,4 @@
 .vscode/
 *.sync-conflict-*
 .DS_Store
+seed-images/
