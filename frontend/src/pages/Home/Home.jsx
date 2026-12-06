@@ -10,7 +10,7 @@ function Home() {
                 <div className="flex flex-col items-center gap-5 animate-fade-up">
                     <img
                         className="h-64 w-64 rounded-full object-cover shadow-theme sm:h-72 sm:w-72 md:h-80 md:w-80 lg:h-96 lg:w-96"
-                        src="/alan.png"
+                        src="/alan.webp"
                         width={384}
                         height={384}
                         alt="Alan Arzumanjan"
