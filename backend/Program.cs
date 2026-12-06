@@ -49,7 +49,6 @@ builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<ReactionService>();
 builder.Services.AddScoped<ContactService>();
-builder.Services.AddScoped<SectionService>();
 builder.Services.AddScoped<DocumentService>();
 builder.Services.AddScoped<SpamGuard>();
 builder.Services.AddSingleton<ICaptchaVerifier, TurnstileVerifier>();
@@ -89,7 +88,7 @@ builder.Services.AddSwaggerGen(c =>
         {
             Title = "Portfolio API",
             Version = "v1",
-            Description = "REST API of Alan Arzumanjan's portfolio: projects, reviews with reactions, contact form, editable page sections and CV. Admin endpoints need JWT from POST /auth/login."
+            Description = "REST API of Alan Arzumanjan's portfolio: projects, reviews with reactions, contact form and CV. Admin endpoints need JWT from POST /auth/login."
         });
         c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
         {

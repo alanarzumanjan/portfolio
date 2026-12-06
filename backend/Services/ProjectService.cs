@@ -25,6 +25,8 @@ public class ProjectService
     {
         var projects = await _db.Projects
             .AsNoTracking()
+            .OrderBy(p => p.SortOrder)
+            .ThenBy(p => p.Title)
             .ToListAsync();
 
         return projects.Select(ProjectResponseDTO.From).ToList();
@@ -46,6 +48,9 @@ public class ProjectService
         if (string.IsNullOrWhiteSpace(request.Title))
             return ServiceResult<ProjectResponseDTO>.BadRequest("Title is required.");
 
+        var sortOrder = request.SortOrder
+            ?? (await _db.Projects.MaxAsync(p => (int?)p.SortOrder) ?? 0) + 1;
+
         var project = new Project
         {
             Id = Guid.NewGuid(),
@@ -57,7 +62,8 @@ public class ProjectService
             ImageUrl = request.ImageUrl,
             GithubUrl = request.GithubUrl,
             LiveUrl = request.LiveUrl,
-            CaseStudy = request.CaseStudy?.Trim()
+            CaseStudy = request.CaseStudy?.Trim(),
+            SortOrder = sortOrder
         };
 
         _db.Projects.Add(project);
@@ -82,6 +88,7 @@ public class ProjectService
         if (request.LiveUrl != null) project.LiveUrl = request.LiveUrl;
         if (request.ImageUrl != null) project.ImageUrl = request.ImageUrl;
         if (request.CaseStudy != null) project.CaseStudy = request.CaseStudy.Trim();
+        if (request.SortOrder != null) project.SortOrder = request.SortOrder.Value;
 
         await _db.SaveChangesAsync();
 

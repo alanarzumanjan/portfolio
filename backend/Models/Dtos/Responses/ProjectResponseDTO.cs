@@ -12,6 +12,7 @@ public class ProjectResponseDTO
     public string? GithubUrl { get; set; }
     public string? LiveUrl { get; set; }
     public string? CaseStudy { get; set; }
+    public int SortOrder { get; set; }
 
     public static ProjectResponseDTO From(Project project) => new()
     {
@@ -24,6 +25,7 @@ public class ProjectResponseDTO
         ImageUrl = project.ImageUrl,
         GithubUrl = project.GithubUrl,
         LiveUrl = project.LiveUrl,
-        CaseStudy = project.CaseStudy
+        CaseStudy = project.CaseStudy,
+        SortOrder = project.SortOrder
     };
 }

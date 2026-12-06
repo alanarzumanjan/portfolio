@@ -11,7 +11,6 @@ public class AppDbContext : DbContext
     public DbSet<ContactMessage> ContactMessages { get; set; }
     public DbSet<ProjectImage> ProjectImages { get; set; }
     public DbSet<ReactionVote> ReactionVotes { get; set; }
-    public DbSet<PageSection> PageSections { get; set; }
     public DbSet<Document> Documents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -32,7 +31,7 @@ public class AppDbContext : DbContext
 
         builder.Entity<Project>()
             .Property(p => p.CaseStudy)
-            .HasMaxLength(PageSectionDefaults.MaxContentLength);
+            .HasMaxLength(Project.MaxCaseStudyLength);
 
         builder.Entity<ContactMessage>(e =>
         {
@@ -57,14 +56,6 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(v => v.ReviewId)
                 .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        builder.Entity<PageSection>(e =>
-        {
-            e.HasKey(s => s.Key);
-            e.Property(s => s.Key).HasMaxLength(50);
-            e.Property(s => s.Content).HasMaxLength(PageSectionDefaults.MaxContentLength);
-            e.HasData(PageSectionDefaults.All);
         });
 
         builder.Entity<Document>(e =>

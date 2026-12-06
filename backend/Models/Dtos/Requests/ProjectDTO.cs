@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Models;
 
 public class ProjectDTO
 {
@@ -11,6 +12,9 @@ public class ProjectDTO
     public string? GithubUrl { get; set; }
     public string? LiveUrl { get; set; }
 
-    [MaxLength(PageSectionDefaults.MaxContentLength)]
+    [MaxLength(Project.MaxCaseStudyLength)]
     public string? CaseStudy { get; set; }
+
+    [Range(0, 10000)]
+    public int? SortOrder { get; set; }
 }

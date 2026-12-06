@@ -4,7 +4,7 @@ import Modal from "../../components/ui/Modal.jsx";
 import ProjectImage from "../../components/ui/ProjectImage.jsx";
 import { useAdmin } from "../../context/AdminContext.jsx";
 import Markdown from "react-markdown";
-import { MARKDOWN_COMPONENTS } from "../../components/EditableSection/EditableSection.jsx";
+import { MARKDOWN_COMPONENTS } from "../../components/ui/Markdown.jsx";
 import HoneypotField from "../../components/ui/HoneypotField.jsx";
 import Turnstile, { captchaEnabled } from "../../components/ui/Turnstile.jsx";
 

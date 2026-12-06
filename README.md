@@ -66,10 +66,6 @@ erDiagram
         bool IsRead
         bool EmailSent
     }
-    PageSection {
-        string Key
-        string Content
-    }
     Document {
         string Key
         string FileName
@@ -84,7 +80,7 @@ erDiagram
 - **Projects** with categories, images stored in the database and a Markdown case study (problem, solution, challenges, what I learned).
 - **Reviews and reactions** 👍 ❤️ 😂 🔥, one vote per visitor (IP is hashed, not stored).
 - **Contact form**: every message is saved to the database first, then sent by email. Failed emails can be resent from the admin panel.
-- **Admin panel**: add / edit / delete projects, moderate reviews, read messages, edit texts on Home and About (Markdown), upload a new CV.
+- **Admin panel**: add / edit / delete projects, moderate reviews, read messages, set project order, upload a new CV.
 - **Spam protection**: rate limits per IP, honeypot field, optional Cloudflare Turnstile.
 - **Themes**: 12 color themes, fully responsive layout.
 - **Analytics**: optional GoatCounter (no cookies), admin visits are not counted.

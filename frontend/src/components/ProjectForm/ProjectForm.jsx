@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAdmin } from "../../context/AdminContext.jsx";
 import Modal from "../ui/Modal.jsx";
+import { imageSrc } from "../ui/ProjectImage.jsx";
 
 export const CATEGORIES = ["Web Applications", "Console Apps", "Algorithms"];
 
-const FIELDS = ["title", "description", "languages", "category", "technologies", "githubUrl", "liveUrl", "imageUrl", "caseStudy"];
+const FIELDS = ["title", "description", "languages", "category", "technologies", "githubUrl", "liveUrl", "imageUrl", "caseStudy", "sortOrder"];
 
 const CASE_STUDY_TEMPLATE = "### Problem\nWhat task did the project solve?\n\n### Solution\nStack and architecture, why this way.\n\n### Challenges\nWhat was hard and how you fixed it.\n\n### What I learned\n- ...";
 
@@ -28,7 +29,7 @@ function ProjectForm({ project, onClose, onSaved, onDeleted }) {
 
     useEffect(() => {
         if (!imageFile) {
-            setPreview(form.imageUrl ? `${backendUrl}${form.imageUrl}` : "");
+            setPreview(form.imageUrl ? imageSrc(form.imageUrl) : "");
             return;
         }
         const url = URL.createObjectURL(imageFile);
@@ -80,7 +81,8 @@ function ProjectForm({ project, onClose, onSaved, onDeleted }) {
 
         try {
             const imageUrl = imageFile ? await uploadImage() : form.imageUrl;
-            const body = JSON.stringify({ ...form, imageUrl });
+            const sortOrder = form.sortOrder === "" ? null : Number(form.sortOrder);
+            const body = JSON.stringify({ ...form, imageUrl, sortOrder });
 
             const res = await authFetch(
                 isEdit ? `${backendUrl}/projects/${project.id}` : `${backendUrl}/projects`,
@@ -143,7 +145,7 @@ function ProjectForm({ project, onClose, onSaved, onDeleted }) {
                         placeholder="### Problem, ### Solution, ### Challenges, ### What I learned" />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-[1fr_1fr_6rem]">
                     <div>
                         <label className="label" htmlFor="category">Category</label>
                         <select className="field cursor-pointer" id="category" name="category" value={form.category} onChange={handleChange}>
@@ -153,6 +155,10 @@ function ProjectForm({ project, onClose, onSaved, onDeleted }) {
                     <div>
                         <label className="label" htmlFor="languages">Languages</label>
                         <input className="field" id="languages" name="languages" placeholder="C#, JavaScript" value={form.languages} onChange={handleChange} />
+                    </div>
+                    <div>
+                        <label className="label" htmlFor="sortOrder">Order</label>
+                        <input className="field" id="sortOrder" name="sortOrder" type="number" min={0} max={10000} placeholder="auto" value={form.sortOrder} onChange={handleChange} />
                     </div>
                 </div>
 

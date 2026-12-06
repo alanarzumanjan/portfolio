@@ -33,14 +33,13 @@ backend/
 ├── Controllers/            thin API controllers, only map HTTP to services
 ├── Data/
 │   ├── AppDbContext.cs
-│   ├── Migrations/
-│   └── Seed/               default content for editable page sections
+│   └── Migrations/
 ├── Models/
 │   ├── Entities/           EF Core entities, one file per entity
 │   └── Dtos/
 │       ├── Requests/       request bodies
 │       └── Responses/      what the API returns (entities are never returned directly)
-├── Services/               business logic: projects, reviews, reactions, contacts, sections, documents, images
+├── Services/               business logic: projects, reviews, reactions, contacts, documents, images
 ├── Infrastructure/
 │   ├── Auth/               JWT, Swagger Basic Auth
 │   ├── Config/             .env loading, PostgreSQL connection string
@@ -164,15 +163,6 @@ Sends an email to your configured Gmail inbox.
 
 ---
 
-## Page Sections
-
-- Editable text blocks are stored as Markdown in the `PageSections` table: About page (`skills`, `about`, `concepts`) and Home page (`home-tagline`, `home-intro`).
-- Default content is seeded by the `AddPageSections` and `AddHomeSections` migrations.
-- `GET /sections` and `GET /sections/{key}` are public, `PUT /sections/{key}` with `{ "content": "..." }` is admin only (max 20000 chars).
-- Supported Markdown on the site: `### heading`, `- list`, `**bold**`, `[link](url)`, `` `code` ``. Raw HTML is not rendered.
-
----
-
 ## CV
 
 - CV is stored in PostgreSQL (`Documents` table, key `cv`).
@@ -185,6 +175,7 @@ Sends an email to your configured Gmail inbox.
 ## Project Case Studies
 
 - Projects have an optional `caseStudy` field (Markdown, max 20000 chars): problem, solution, challenges, what I learned.
+- Projects are listed by `sortOrder`, then by title. A new project without `sortOrder` goes to the end.
 - It is edited in the project form in admin mode and shown on the project page.
 
 ---

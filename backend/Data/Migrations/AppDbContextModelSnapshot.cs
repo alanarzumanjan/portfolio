@@ -93,57 +93,6 @@ namespace backend.Data.Migrations
                     b.ToTable("Documents");
                 });
 
-            modelBuilder.Entity("Models.PageSection", b =>
-                {
-                    b.Property<string>("Key")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(20000)
-                        .HasColumnType("character varying(20000)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("PageSections");
-
-                    b.HasData(
-                        new
-                        {
-                            Key = "skills",
-                            Content = "### Programming Languages\n- Python\n- C / C++ / C#\n\n### Web\n- HTML / CSS\n- Java/TypeScript / React / Next.js\n\n### Databases\n- PostgreSQL\n- MySQL / MariaDB\n- MongoDB\n- SQLite\n\n### Tools & Platforms\n- Git, GitHub, Bitbucket\n- Kanban / Jira, Notion, Obsidian\n- Docker, PgAdmin, DBeaver\n- Postman, Swagger, Makefiles\n\n### Languages\n- Russian — Native\n- Latvian — Intermediate\n- English — Intermediate",
-                            UpdatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Key = "about",
-                            Content = "My name is Alan Arzumanjan, and I’m an aspiring developer currently studying at the Victoria Vocational High School in Riga, Latvia, in the IT department. Arch Linux and Windows as my primary operating systems.\n\nI’m passionate about software development and eager to grow professionally in this field. I enjoy solving complex problems, writing clean and readable code, and crafting intuitive user interfaces.\n\nI’m a fast learner, a great team player, and always see tasks through to the end. My goal is to gain hands-on experience, contribute to real-world projects, master modern technologies, and continuously improve — both technically and personally.",
-                            UpdatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Key = "concepts",
-                            Content = "- **Web Security:** SQL Injection, JWT Tokens\n- **Databases:** Normal Forms (1NF–3NF), ACID, Isolation Levels, Indexes, SQL PL\n- **SDLC:** Agile, Waterfall, V-Model, SRS, Software Lifecycle Models\n- **Version Control:** Git Flow, GitHub Flow\n- **Backend & APIs:** REST API, FastAPI, CI/CD Pipelines\n- **Algorithms:** Polymorphism, Linked Lists (LIFO/FIFO), Stack, Queue, etc.\n\n### Additional Experience\nVagrant, Nginx, PHP, AWS, Arduino — basic working knowledge.",
-                            UpdatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Key = "home-tagline",
-                            Content = "I'm open to internships, freelance projects, and collaboration. Got an idea? Let’s connect!",
-                            UpdatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Key = "home-intro",
-                            Content = "## A Bit about me\n\nI am a student programmer and my goal is to contribute to this world while learning modern technology, improving my language skills, and working for the benefit of humanity.\n\nHere you can explore my projects and learn more about me, my skills and experience.",
-                            UpdatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Utc)
-                        });
-                });
-
             modelBuilder.Entity("Models.Project", b =>
                 {
                     b.Property<Guid>("Id")
@@ -171,6 +120,9 @@ namespace backend.Data.Migrations
 
                     b.Property<string>("LiveUrl")
                         .HasColumnType("text");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Technologies")
                         .HasColumnType("text");

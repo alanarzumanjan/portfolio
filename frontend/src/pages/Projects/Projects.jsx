@@ -35,9 +35,10 @@ function Projects() {
     }, [backendUrl]);
 
     const handleSaved = (saved) => {
-        setProjects(prev => prev.some(p => p.id === saved.id)
+        setProjects(prev => (prev.some(p => p.id === saved.id)
             ? prev.map(p => p.id === saved.id ? saved : p)
-            : [...prev, saved]);
+            : [...prev, saved])
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title)));
         setEditing(null);
     };
 

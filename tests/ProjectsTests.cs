@@ -127,4 +127,22 @@ public class ProjectsTests : IClassFixture<PortfolioFactory>
         await admin.DeleteAsync($"/projects/{b}");
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(url)).StatusCode);
     }
+
+    [Fact]
+    public async Task Projects_are_listed_by_sort_order()
+    {
+        var admin = await _factory.AdminClient();
+
+        var last = (await (await admin.PostAsJsonAsync("/projects", new { title = "Order last" })).Json()).Data();
+        var first = (await (await admin.PostAsJsonAsync("/projects", new { title = "Order first", sortOrder = 0 })).Json()).Data();
+        Assert.True(last.GetProperty("sortOrder").GetInt32() > 0);
+
+        var titles = (await (await _factory.Client().GetAsync("/projects")).Json()).Data()
+            .EnumerateArray().Select(p => p.GetProperty("title").GetString()).ToList();
+        Assert.Equal("Order first", titles.First());
+        Assert.Equal("Order last", titles.Last());
+
+        await admin.DeleteAsync($"/projects/{last.GetProperty("id").GetString()}");
+        await admin.DeleteAsync($"/projects/{first.GetProperty("id").GetString()}");
+    }
 }

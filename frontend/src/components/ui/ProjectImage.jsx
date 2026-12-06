@@ -1,6 +1,6 @@
-function ProjectImage({ src, alt, className = "" }) {
-    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+export const imageSrc = (url) => /^https?:\/\//.test(url) ? url : `${import.meta.env.VITE_BACKEND_URL}${url}`;
 
+function ProjectImage({ src, alt, className = "" }) {
     if (!src) {
         return (
             <div className={`flex items-center justify-center bg-btn text-4xl font-bold text-link ${className}`}>
@@ -9,7 +9,7 @@ function ProjectImage({ src, alt, className = "" }) {
         );
     }
 
-    return <img src={`${backendUrl}${src}`} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
+    return <img src={imageSrc(src)} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
 }
 
 export default ProjectImage;
