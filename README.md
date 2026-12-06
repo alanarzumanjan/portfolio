@@ -1,4 +1,4 @@
-### Personal Portfolio — Fullstack Developer Website
+### Personal Portfolio — Developer Website
 
 My personal portfolio: projects with case studies, reviews with emoji reactions, a contact form and an admin panel to edit everything without touching the code.
 
