@@ -1,9 +1,40 @@
+import { useEffect, useState } from "react";
 import GitHubCalendarModule from 'react-github-calendar';
 import { useTheme } from "../../context/ThemeContext.jsx";
 import CvButton from "../../components/CvButton/CvButton.jsx";
-import { ABOUT, ALSO_FAMILIAR, CONCEPTS, EXPERIENCE, SKILLS } from "../../content/profile.js";
+import ConceptCard from "../../components/ConceptCard/ConceptCard.jsx";
+import { CodeIcon, DatabaseIcon, NetworkIcon, ShieldIcon } from "../../components/ui/Icons.jsx";
+import { ABOUT, ALSO_FAMILIAR, CONCEPT_GROUPS, EXPERIENCE, SKILLS } from "../../content/profile.js";
 
 const GitHubCalendar = GitHubCalendarModule.default ?? GitHubCalendarModule;
+
+const CONCEPT_ICONS = {
+    security: ShieldIcon,
+    data: DatabaseIcon,
+    architecture: NetworkIcon,
+    engineering: CodeIcon,
+};
+
+function useProjectIds() {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const [ids, setIds] = useState({});
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                const res = await fetch(`${backendUrl}/projects`);
+                const result = await res.json();
+                setIds(Object.fromEntries((result?.data ?? []).map(p => [p.title, p.id])));
+            } catch (err) {
+                console.error("Error loading projects:", err);
+            }
+        };
+
+        fetchProjects();
+    }, [backendUrl]);
+
+    return ids;
+}
 
 function BulletList({ items }) {
     return (
@@ -20,6 +51,7 @@ function BulletList({ items }) {
 
 function About() {
     const { isDark } = useTheme();
+    const projectIds = useProjectIds();
 
     return (
         <div className="container-page space-y-10">
@@ -57,23 +89,20 @@ function About() {
                         ))}
                     </section>
 
-                    <section>
-                        <h2 className="section-title">Theoretical & Practical Concepts</h2>
-                        <ul className="space-y-2">
-                            {CONCEPTS.map(concept => (
-                                <li key={concept.label} className="flex gap-2 leading-relaxed text-muted">
-                                    <span className="text-hover">•</span>
-                                    <span><strong className="text-hover">{concept.label}:</strong> {concept.text}</span>
-                                </li>
-                            ))}
-                        </ul>
-                        <h3 className="mb-2 mt-6 text-lg font-semibold">Also familiar with</h3>
-                        <p className="leading-relaxed text-muted">{ALSO_FAMILIAR}</p>
-                    </section>
-
                     <CvButton />
                 </div>
             </div>
+
+            <section className="animate-fade-up">
+                <h2 className="section-title">Concepts in Practice</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    {CONCEPT_GROUPS.map(group => (
+                        <ConceptCard key={group.id} group={group} icon={CONCEPT_ICONS[group.id]} projectIds={projectIds} />
+                    ))}
+                </div>
+                <h3 className="mb-2 mt-6 text-lg font-semibold">Also familiar with</h3>
+                <p className="leading-relaxed text-muted">{ALSO_FAMILIAR}</p>
+            </section>
 
             <section className="card p-5 sm:p-6">
                 <h2 className="mb-4 text-center text-2xl font-bold">GitHub Activity</h2>
