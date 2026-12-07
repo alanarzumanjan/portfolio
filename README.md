@@ -28,7 +28,7 @@ The browser loads the React app from Netlify and talks to the API on Render dire
 <p align="center">
   <img src="docs/images/architecture.png" alt="System architecture" width="900" />
   <br />
-  <em>System architecture: data flow and the protected zone. Source: <a href="docs/images/architecture.excalidraw">architecture.excalidraw</a> (open on excalidraw.com to edit)</em>
+  <em>System architecture: data flow and the protected zone.</em>
 </p>
 
 The backend is split into layers: **Controllers** only map HTTP to **Services** (business logic), services work with **EF Core** entities, and the API returns **response DTOs**, never entities directly.
