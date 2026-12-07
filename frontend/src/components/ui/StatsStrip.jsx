@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const DURATION = 1400;
+const DURATION = 2200;
 
 const parse = (value) => {
     const match = String(value).match(/^([^\d]*)([\d,]+)(.*)$/);
