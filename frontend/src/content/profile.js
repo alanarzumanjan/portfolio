@@ -1,6 +1,6 @@
 export const HOME = {
     role: "Software Developer | Python, C#/.NET",
-    intro: "I build REST APIs, real-time features and automation tools — and ship them with Docker, Nginx and CI/CD. Backend experience on tt.lv, a Latvian marketplace, plus two years of freelance web and automation projects. Computer Science student at TSI, Riga.",
+    intro: "I build REST APIs, real-time features and automation tools — and ship them with Docker, Nginx and CI/CD. Backend experience on tt.lv, a Latvian marketplace, plus two years of freelance web and automation projects.",
     tagline: "Open to software roles and freelance projects. Let's talk!",
 };
 
@@ -77,9 +77,9 @@ export const SKILLS = [
 ];
 
 export const ABOUT = [
-    "I’m a software developer from Riga and a Computer Science (BSc) student at TSI. I work mostly on the backend: REST APIs, databases, real-time features and automation, with Python and C#/.NET.",
-    "At SIA CyberFork I built backend features for tt.lv, a Latvian marketplace: listings, buyer–seller chat, payments and shipping integrations. As a freelancer I make websites, admin panels and Telegram bots for small businesses.",
-    "I like code that is simple to read and easy to change, and I write tests for what I build. Now I’m looking for a junior backend or full-stack role where I can work on a real product with an experienced team.",
+    "I’m a software developer from Riga and a Computer Science (BSc) student at TSI. I work mostly on the backend — REST APIs, databases, real-time features and automation — with Python and C#/.NET.",
+    "At SIA CyberFork I built backend features for tt.lv, a Latvian marketplace: listings, buyer–seller chat, payments and shipping integrations. As a freelancer I build websites, admin panels and Telegram bots for small businesses.",
+    "I like code that is simple to read and easy to change, and I write tests for what I build. I’m open to software developer roles where I can work on a real product and take ownership of features end to end.",
 ];
 
 export const CONCEPT_GROUPS = [
