@@ -180,12 +180,12 @@ export const CASE_STUDIES = [
             "Solo project: backend, frontend, tests and deployment.",
         ],
         architecture: {
-            diagramTodo: "Add a diagram: React (Netlify) → ASP.NET Core API (Render) → PostgreSQL (Neon), plus SMTP and Cloudflare Turnstile.",
+            diagramTodo: "Add a diagram: React (Netlify) → ASP.NET Core API (Render) → PostgreSQL (Neon), plus Resend email and Cloudflare Turnstile.",
             points: [
                 "React 19 + Vite + Tailwind CSS on Netlify; ASP.NET Core 9 API on Render; PostgreSQL on Neon.",
                 "EF Core with migrations that are applied on startup.",
                 "Images, the avatar and the CV are stored in the database and served with long cache headers.",
-                "The contact form saves every message and sends an email through SMTP (MailKit).",
+                "The contact form saves every message first and then sends an email through Resend (SMTP as a fallback).",
                 "Public API docs with ReDoc; Swagger UI with \"Try it out\" only in development.",
                 "Docker Compose for local runs; GitHub Actions runs the backend tests and the frontend build.",
             ],
