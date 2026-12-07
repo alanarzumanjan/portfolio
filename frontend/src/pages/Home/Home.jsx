@@ -62,7 +62,7 @@ function Home() {
         <div className="container-page space-y-20 sm:space-y-24">
             <section className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[auto_1fr] md:gap-12 lg:gap-16">
                 <div className="flex flex-col items-center gap-5 animate-fade-up">
-                    <Avatar className="h-56 w-56 sm:h-72 sm:w-72 md:h-80 md:w-80 lg:h-96 lg:w-96" size={384} />
+                    <Avatar className="h-56 w-56 sm:h-72 sm:w-72 md:h-80 md:w-80 lg:h-96 lg:w-96" size={384} priority />
                     <p className="w-full max-w-sm text-center text-sm font-semi leading-relaxed text-heading sm:text-base">
                         {HOME.tagline}
                     </p>

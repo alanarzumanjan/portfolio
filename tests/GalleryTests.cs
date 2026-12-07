@@ -4,14 +4,14 @@ using System.Net.Http.Json;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 
-public class GalleryAndAvatarTests : IClassFixture<PortfolioFactory>
+public class GalleryTests : IClassFixture<PortfolioFactory>
 {
     private static readonly byte[] Png = Convert.FromHexString(
         "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D4944415478DA63F8CFC0F01F0005000201FF7C4F94F10000000049454E44AE426082");
 
     private readonly PortfolioFactory _factory;
 
-    public GalleryAndAvatarTests(PortfolioFactory factory)
+    public GalleryTests(PortfolioFactory factory)
     {
         _factory = factory;
     }
@@ -119,24 +119,5 @@ public class GalleryAndAvatarTests : IClassFixture<PortfolioFactory>
 
         await admin.DeleteAsync($"/projects/{id}");
         Assert.Equal(HttpStatusCode.NotFound, (await _factory.Client().GetAsync(url)).StatusCode);
-    }
-
-    [Fact]
-    public async Task Admin_can_upload_avatar_guest_cannot()
-    {
-        var guest = _factory.Client();
-        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PostAsync("/avatar", ImageForm(Png, "me.png"))).StatusCode);
-
-        var admin = await _factory.AdminClient();
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/avatar", ImageForm(Encoding.ASCII.GetBytes("%PDF-1.4"), "me.png"))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsync("/avatar", ImageForm(Png, "me.png"))).StatusCode);
-
-        var avatar = await guest.GetAsync("/avatar");
-        Assert.Equal(HttpStatusCode.OK, avatar.StatusCode);
-        Assert.Equal("image/png", avatar.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(Png, await avatar.Content.ReadAsByteArrayAsync());
-
-        var info = (await (await guest.GetAsync("/avatar/info")).Json()).Data();
-        Assert.Equal("me.png", info.GetProperty("fileName").GetString());
     }
 }

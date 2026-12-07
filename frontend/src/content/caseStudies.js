@@ -201,7 +201,7 @@ export const CASE_STUDIES = [
             todo("What was hard: moving from SQLite to PostgreSQL, cookies between Netlify and Render, spam…"),
         ],
         results: [
-            "36 integration tests (xUnit + WebApplicationFactory) against a real PostgreSQL database.",
+            "35 integration tests (xUnit + WebApplicationFactory) against a real PostgreSQL database.",
             "Projects, photos, galleries and the CV can be changed from the site without a deploy.",
         ],
         repo: "https://github.com/alanarzumanjan/portfolio",
