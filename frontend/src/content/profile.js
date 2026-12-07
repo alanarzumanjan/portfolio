@@ -7,7 +7,7 @@ export const HOME = {
 export const STATS = [
     { value: "7 months", label: "commercial backend" },
     { value: "2 years", label: "freelance" },
-    { value: "1,300+", label: "GitHub contributions" },
+    { value: "1,300+", label: "GitHub contributions", github: "alanarzumanjan" },
     { value: "73", label: "automated tests" },
 ];
 
@@ -77,9 +77,9 @@ export const SKILLS = [
 ];
 
 export const ABOUT = [
-    "My name is Alan Arzumanjan, and I’m a Computer Science (BSc) student at the Transport and Telecommunication Institute (TSI) in Riga. Arch Linux is my primary operating system.",
-    "I’m passionate about software development and eager to grow professionally in this field. I enjoy solving complex problems, writing clean and readable code, and crafting intuitive user interfaces.",
-    "I’m a fast learner, a great team player, and always see tasks through to the end. My goal is to gain hands-on experience, contribute to real-world projects, master modern technologies, and continuously improve — both technically and personally.",
+    "I’m a software developer from Riga and a Computer Science (BSc) student at TSI. I work mostly on the backend: REST APIs, databases, real-time features and automation, with Python and C#/.NET.",
+    "At SIA CyberFork I built backend features for tt.lv, a Latvian marketplace: listings, buyer–seller chat, payments and shipping integrations. As a freelancer I make websites, admin panels and Telegram bots for small businesses.",
+    "I like code that is simple to read and easy to change, and I write tests for what I build. Now I’m looking for a junior backend or full-stack role where I can work on a real product with an experienced team.",
 ];
 
 export const CONCEPT_GROUPS = [
