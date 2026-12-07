@@ -7,6 +7,7 @@ import ChipGroups from "../../components/ui/ChipGroups.jsx";
 import Reveal from "../../components/ui/Reveal.jsx";
 import Timeline from "../../components/ui/Timeline.jsx";
 import Avatar from "../../components/ui/Avatar.jsx";
+import StatsStrip from "../../components/ui/StatsStrip.jsx";
 import { ArrowIcon, DownloadIcon } from "../../components/ui/Icons.jsx";
 
 function SectionHeader({ title, to, label }) {
@@ -78,20 +79,13 @@ function Home() {
                 </div>
             </section>
 
-            <Reveal aria-label="Highlights">
-                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
-                    {STATS.map(stat => (
-                        <div key={stat.label} className="flex flex-col gap-1 bg-surface px-4 py-5 text-center sm:px-6">
-                            <dt className="order-2 text-xs text-muted sm:text-sm">{stat.label}</dt>
-                            <dd className="order-1 font-mono text-2xl font-bold text-heading sm:text-3xl">{stat.value}</dd>
-                        </div>
-                    ))}
-                </dl>
+            <Reveal>
+                <StatsStrip stats={STATS} />
             </Reveal>
 
             <Reveal>
                 <SectionHeader title="Featured Projects" to="/projects" label="All projects" />
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 lg:grid-cols-3">
                     {featured.map(project => (
                         <ProjectCard key={project.id} project={project} large />
                     ))}
