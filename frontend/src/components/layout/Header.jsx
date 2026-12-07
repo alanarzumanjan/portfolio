@@ -39,10 +39,10 @@ function Header() {
         <header className="sticky top-0 z-40 border-b border-line bg-surface">
             <div className="container-page flex h-16 items-center justify-between gap-3">
                 <NavLink to="/home" className="shrink-0 font-mono text-lg font-bold tracking-tight text-fg sm:text-xl">
-                    Alan Arzumanjan
+                    maindeline
                 </NavLink>
 
-                <nav className="hidden items-center gap-1 md:flex">
+                <nav className="hidden items-center gap-1 lg:flex">
                     {LINKS.map(l => (
                         <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>
                     ))}
@@ -59,7 +59,7 @@ function Header() {
                         Resume
                     </a>
                     <button
-                        className="btn h-10 w-10 p-0 text-xl md:hidden"
+                        className="btn h-10 w-10 p-0 text-xl lg:hidden"
                         onClick={() => setIsOpen(!isOpen)}
                         aria-label="Menu"
                         aria-expanded={isOpen}
@@ -70,7 +70,7 @@ function Header() {
             </div>
 
             {isOpen && (
-                <nav className="animate-slide-down border-t border-line bg-surface md:hidden">
+                <nav className="animate-slide-down border-t border-line bg-surface lg:hidden">
                     <div className="container-page flex flex-col gap-1 py-3">
                         {LINKS.map(l => (
                             <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>
