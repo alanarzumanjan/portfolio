@@ -10,7 +10,10 @@ export const PROJECT_META = {
         tags: ["ASP.NET Core", "React", "PostgreSQL", "MongoDB"],
     },
     "Carbon Dioxide Meter": {
-        tags: ["React", ".NET", "Arduino"],
+        tags: ["ESP32", "ASP.NET Core", "React", "PostgreSQL"],
+    },
+    "EmptyLess": {
+        tags: ["Next.js", "Leaflet", "three.js", "IoT"],
     },
     "Aquatic": {
         tags: ["JavaScript", "HTML / CSS"],

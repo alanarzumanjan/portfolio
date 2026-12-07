@@ -35,6 +35,7 @@ function useFeaturedProjects() {
                 const result = await res.json();
                 const all = result?.data ?? [];
                 setProjects(CASE_STUDIES
+                    .filter(study => study.featured)
                     .map(study => all.find(p => p.title === study.title) ?? {
                         id: study.slug,
                         title: study.title,

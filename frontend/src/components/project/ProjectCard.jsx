@@ -16,7 +16,7 @@ function ProjectCard({ project, large = false, onEdit }) {
 
     return (
         <article className="card lift group relative flex h-full flex-col overflow-hidden">
-            {study && (
+            {study?.featured && (
                 <span className="absolute right-3 top-10 z-10 rounded-full bg-hover px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-white shadow-theme">
                     Featured
                 </span>
