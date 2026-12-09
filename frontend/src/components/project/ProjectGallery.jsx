@@ -177,7 +177,7 @@ function UploadForm({ gallery }) {
 
     return (
         <form onSubmit={submit} className="space-y-3 rounded-2xl border border-dashed border-line p-4">
-            <p className="font-mono text-sm text-hover">Admin · add image</p>
+            <p className="font-mono text-sm text-anchor-hover">Admin · add image</p>
             <input
                 ref={inputRef}
                 type="file"
