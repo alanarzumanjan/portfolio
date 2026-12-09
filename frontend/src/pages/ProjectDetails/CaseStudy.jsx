@@ -55,7 +55,7 @@ function ListBlock({ title, items }) {
                     ? <li key={i}><Todo hint={item.todo} /></li>
                     : (
                         <li key={i} className="flex gap-2 leading-relaxed text-muted">
-                            <span className="text-hover">•</span>
+                            <span className="text-anchor-hover">•</span>
                             <span>{item}</span>
                         </li>
                     ))}
@@ -98,7 +98,7 @@ function CaseStudy({ study }) {
             <Link to="/projects" className="btn px-3 py-1.5">← Back to projects</Link>
 
             <header className="space-y-4 animate-fade-up">
-                <p className="font-mono text-sm uppercase tracking-wide text-hover">Case study</p>
+                <p className="font-mono text-sm uppercase tracking-wide text-anchor-hover">Case study</p>
                 <h1 className="text-3xl font-bold sm:text-4xl">{study.title}</h1>
                 <p className="text-lg leading-relaxed text-muted">{study.tagline}</p>
                 <ul className="flex flex-wrap gap-2">
@@ -125,7 +125,7 @@ function CaseStudy({ study }) {
                 <ul className="space-y-2">
                     {architecture.points.map(point => (
                         <li key={point} className="flex gap-2 leading-relaxed text-muted">
-                            <span className="text-hover">•</span>
+                            <span className="text-anchor-hover">•</span>
                             <span>{point}</span>
                         </li>
                     ))}
