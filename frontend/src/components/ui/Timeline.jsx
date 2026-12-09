@@ -14,7 +14,7 @@ function Timeline({ items, compact = false }) {
                             <ul className="mt-2 space-y-1.5">
                                 {job.points.map(point => (
                                     <li key={point} className="flex gap-2 text-sm leading-relaxed text-muted sm:text-base">
-                                        <span className="text-hover">•</span>
+                                        <span className="text-anchor-hover">•</span>
                                         <span>{point}</span>
                                     </li>
                                 ))}
