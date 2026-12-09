@@ -80,7 +80,7 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.SwaggerDoc("v1", new OpenApiInfo
         {
-            Title = "Portfolio API",
+            Title = "arzumanjan.dev API",
             Version = "v1",
             Description = "REST API of Alan Arzumanjan's portfolio: projects, reviews with reactions, contact form and CV. Admin endpoints need JWT from POST /auth/login."
         });
@@ -156,7 +156,7 @@ app.UseReDoc(c =>
 {
     c.RoutePrefix = "docs";
     c.SpecUrl = "../swagger/v1/swagger.json";
-    c.DocumentTitle = "Portfolio API";
+    c.DocumentTitle = "API Docs — Alan Arzumanjan";
     c.IndexStream = () => typeof(Program).Assembly.GetManifestResourceStream("redoc.html")!;
     c.HeadContent = $"<meta name=\"site-url\" content=\"{System.Net.WebUtility.HtmlEncode(siteUrl)}\">";
 });
