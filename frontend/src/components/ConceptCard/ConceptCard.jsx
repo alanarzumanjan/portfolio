@@ -26,7 +26,7 @@ function ConceptCard({ group, icon: Icon }) {
                     <li>
                         <button
                             type="button"
-                            className={`${CHIP} border-dashed text-heading transition-colors hover:border-hover hover:text-hover`}
+                            className={`${CHIP} border-dashed text-heading transition-colors hover:border-hover hover:text-anchor-hover`}
                             onClick={() => setExpanded(!expanded)}
                             aria-expanded={expanded}
                             aria-controls={`concepts-${group.id}`}
@@ -46,7 +46,7 @@ function ConceptCard({ group, icon: Icon }) {
                             <span key={use.title}>
                                 {i > 0 && ", "}
                                 {use.slug
-                                    ? <Link className="font-medium text-heading underline decoration-line underline-offset-2 transition-colors hover:text-hover" to={`/projects/${use.slug}`}>{label}</Link>
+                                    ? <Link className="font-medium text-heading underline decoration-line underline-offset-2 transition-colors hover:text-anchor-hover" to={`/projects/${use.slug}`}>{label}</Link>
                                     : label}
                             </span>
                         );
