@@ -13,6 +13,8 @@ export default {
                 heading: "var(--h-color)",
                 link: "var(--link-color)",
                 hover: "var(--link-hover)",
+                anchor: "var(--anchor-color)",
+                "anchor-hover": "var(--anchor-hover)",
                 line: "var(--border)",
                 btn: "var(--button-color)",
                 input: "var(--input-text-color)",
