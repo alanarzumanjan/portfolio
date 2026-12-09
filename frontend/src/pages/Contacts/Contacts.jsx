@@ -66,13 +66,13 @@ function Contacts() {
 
             <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
                 <div className="card space-y-5 p-6 animate-fade-up">
-                    <a href="mailto:alanarzumanjan@gmail.com" className="group flex items-center gap-3 text-chip hover:text-hover">
+                    <a href="mailto:alanarzumanjan@gmail.com" className="group flex items-center gap-3 text-chip hover:text-anchor-hover">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-btn text-link transition-colors group-hover:bg-hover group-hover:text-white">
                             <MailIcon className="h-5 w-5" />
                         </span>
                         <span className="break-all text-base font-medium sm:text-lg">alanarzumanjan@gmail.com</span>
                     </a>
-                    <a href="tel:+37126684439" className="group flex items-center gap-3 text-chip hover:text-hover">
+                    <a href="tel:+37126684439" className="group flex items-center gap-3 text-chip hover:text-anchor-hover">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-btn text-link transition-colors group-hover:bg-hover group-hover:text-white">
                             <PhoneIcon className="h-5 w-5" />
                         </span>
