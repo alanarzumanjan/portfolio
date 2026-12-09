@@ -1,24 +1,15 @@
-using System.Net;
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Models;
 
 public class ProjectService
 {
-    private static readonly Regex GithubRepo = new(@"github\.com/([^/]+)/([^/#?]+)");
-
     private readonly AppDbContext _db;
     private readonly ImageService _images;
-    private readonly IHttpClientFactory _httpFactory;
-    private readonly IMemoryCache _cache;
 
-    public ProjectService(AppDbContext db, ImageService images, IHttpClientFactory httpFactory, IMemoryCache cache)
+    public ProjectService(AppDbContext db, ImageService images)
     {
         this._db = db;
         this._images = images;
-        this._httpFactory = httpFactory;
-        this._cache = cache;
     }
 
     public async Task<List<ProjectResponseDTO>> GetAllAsync()
@@ -116,35 +107,5 @@ public class ProjectService
             await _images.DeleteIfUnusedAsync(ImageService.ToUrl(imageId));
 
         return ServiceResult<ProjectResponseDTO>.Ok(ProjectResponseDTO.From(project));
-    }
-
-    public async Task<ServiceResult<string>> GetReadmeAsync(Guid id)
-    {
-        var project = await _db.Projects.FindAsync(id);
-        if (project == null || string.IsNullOrWhiteSpace(project.GithubUrl))
-            return ServiceResult<string>.NotFound("Project or GitHub URL not found");
-
-        var match = GithubRepo.Match(project.GithubUrl);
-        if (!match.Success)
-            return ServiceResult<string>.BadRequest("Invalid GitHub URL");
-
-        var username = match.Groups[1].Value;
-        var repo = match.Groups[2].Value.Replace(".git", "");
-        var cacheKey = $"readme:{username}/{repo}";
-
-        if (_cache.TryGetValue(cacheKey, out string? readme) && readme != null)
-            return ServiceResult<string>.Ok(readme);
-
-        var client = _httpFactory.CreateClient("github");
-        var response = await client.GetAsync($"{username}/{repo}/HEAD/README.md");
-
-        if (response.StatusCode == HttpStatusCode.NotFound)
-            return ServiceResult<string>.NotFound("README not found in repository");
-
-        response.EnsureSuccessStatusCode();
-        readme = await response.Content.ReadAsStringAsync();
-        _cache.Set(cacheKey, readme, TimeSpan.FromMinutes(10));
-
-        return ServiceResult<string>.Ok(readme);
     }
 }

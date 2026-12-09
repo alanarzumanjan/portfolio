@@ -78,26 +78,6 @@ public class ProjectsController : ControllerBase
         }
     }
 
-    [HttpGet("{id}/readme")]
-    public async Task<ActionResult> GetReadme(Guid id)
-    {
-        try
-        {
-            var result = await _projects.GetReadmeAsync(id);
-            if (result.Status != ResultStatus.Ok)
-                return this.ToResponse(result, "");
-
-            var message = $"Readme for id:{id} showed";
-            Console.WriteLine(message);
-            return Ok(new { message, content = result.Data });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"❌ Failed to show readme: {ex.Message}");
-            return StatusCode(500, "Failed to show readme.");
-        }
-    }
-
     [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<ActionResult<ProjectResponseDTO>> DeleteProject(Guid id)

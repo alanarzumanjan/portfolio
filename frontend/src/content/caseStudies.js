@@ -195,7 +195,6 @@ export const CASE_STUDIES = [
             "Spam protection in layers: rate limits per endpoint, Cloudflare Turnstile and a honeypot field.",
             "A visitor can react once per emoji; the server keeps only a salted SHA-256 hash of the IP, not the IP itself.",
             "Images in the database instead of the file system, because the disk on Render is not persistent; unused images are deleted automatically.",
-            "GitHub READMEs are loaded through the API and cached in memory.",
         ],
         challenges: [
             todo("What was hard: moving from SQLite to PostgreSQL, cookies between Netlify and Render, spam…"),

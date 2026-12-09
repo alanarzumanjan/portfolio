@@ -145,4 +145,48 @@ public class ProjectsTests : IClassFixture<PortfolioFactory>
         await admin.DeleteAsync($"/projects/{last.GetProperty("id").GetString()}");
         await admin.DeleteAsync($"/projects/{first.GetProperty("id").GetString()}");
     }
+
+    [Theory]
+    [InlineData("liveUrl", "javascript:alert(1)")]
+    [InlineData("liveUrl", "http://example.com")]
+    [InlineData("githubUrl", "ftp://github.com/user/repo")]
+    [InlineData("imageUrl", "/images/../secret")]
+    [InlineData("imageUrl", "data:image/png;base64,AAAA")]
+    public async Task Unsafe_urls_are_rejected(string field, string value)
+    {
+        var admin = await _factory.AdminClient();
+        var body = new Dictionary<string, string> { ["title"] = "Unsafe url", [field] = value };
+
+        var response = await admin.PostAsJsonAsync("/projects", body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Https_links_image_paths_and_empty_values_are_accepted()
+    {
+        var admin = await _factory.AdminClient();
+
+        var response = await admin.PostAsJsonAsync("/projects", new
+        {
+            title = "Safe urls",
+            githubUrl = "https://github.com/user/repo",
+            liveUrl = "",
+            imageUrl = "/images/" + Guid.NewGuid()
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Readme_endpoint_is_removed()
+    {
+        var admin = await _factory.AdminClient();
+        var created = await (await admin.PostAsJsonAsync("/projects", new { title = "No readme", githubUrl = "https://github.com/user/repo" })).Json();
+        var id = created.Data().GetProperty("id").GetString();
+
+        var response = await _factory.Client().GetAsync($"/projects/{id}/readme");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
