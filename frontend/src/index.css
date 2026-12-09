@@ -8,6 +8,8 @@ body {
     --header-bg: #161b22;
     --link-color: #58a6ff;
     --link-hover: #1f6feb;
+    --anchor-color: var(--link-color);
+    --anchor-hover: var(--link-hover);
     --h-color: #f0f6fc;
     --category-btn-color: #f0f6fc;
     --border: #30363d;
@@ -68,6 +70,8 @@ body.theme-choco {
     --header-bg: #3e322b;
     --link-color: #fdfaf7;
     --link-hover: #a68b74;
+    --anchor-color: #8a5a3c;
+    --anchor-hover: #3e322b;
     --h-color: black;
     --category-btn-color: black;
     --border: var(--link-hover);
@@ -126,6 +130,7 @@ body.theme-sepia {
     --header-bg: #e0c097;
     --link-color: #8b5e3c;
     --link-hover: #a47148;
+    --anchor-hover: #6e4529;
     --h-color: #3e2c23;
     --category-btn-color: #5b4636;
     --border: #c3a380;
@@ -144,6 +149,8 @@ body.theme-blush {
     --header-bg: #f7e8e1;
     --link-color: #d67f7f;
     --link-hover: #e2a9a9;
+    --anchor-color: #a8434b;
+    --anchor-hover: #82343a;
     --h-color: #5a3e36;
     --category-btn-color: #5a3e36;
     --border: #e3c3b9;
@@ -234,6 +241,8 @@ body.theme-sunset-sorbet {
     --header-bg: #ffe0cc;
     --link-color: #ff7b72;
     --link-hover: #ff9770;
+    --anchor-color: #b8402f;
+    --anchor-hover: #922f22;
     --h-color: #a14f3f;
     --category-btn-color: #5e3a2f;
     --border: #f9c6aa;
@@ -315,7 +324,7 @@ body.theme-sunset-sorbet {
     }
 
     .field {
-        @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-input placeholder:opacity-60 focus:border-hover focus:outline-none focus:ring-1 focus:ring-hover;
+        @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-input placeholder:text-input placeholder:opacity-70 focus:border-hover focus:outline-none focus:ring-1 focus:ring-hover;
     }
 
     .label {
