@@ -5,11 +5,11 @@ export const MARKDOWN_COMPONENTS = {
     ol: ({ children }) => <ol className="mt-4 list-decimal space-y-2 pl-5 text-muted first:mt-0 [h3+&]:mt-0">{children}</ol>,
     li: ({ children }) => (
         <li className="flex gap-2 leading-relaxed text-muted">
-            <span className="text-hover">•</span>
+            <span className="text-anchor-hover">•</span>
             <span>{children}</span>
         </li>
     ),
-    strong: ({ children }) => <strong className="text-hover">{children}</strong>,
-    a: ({ href, children }) => <a className="text-link underline hover:text-hover" href={href} target="_blank" rel="noreferrer">{children}</a>,
+    strong: ({ children }) => <strong className="text-anchor-hover">{children}</strong>,
+    a: ({ href, children }) => <a className="text-anchor underline hover:text-anchor-hover" href={href} target="_blank" rel="noreferrer">{children}</a>,
     code: ({ children }) => <code className="rounded bg-btn px-1 py-0.5 text-sm">{children}</code>,
 };
