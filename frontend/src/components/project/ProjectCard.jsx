@@ -28,7 +28,7 @@ function ProjectCard({ project, large = false, onEdit }) {
 
             <div className="flex flex-1 flex-col gap-3 p-5">
                 <h2 className={`font-semibold leading-snug ${large ? "text-xl" : "text-lg"}`}>
-                    <Link to={url} className="hover:text-hover">{project.title}</Link>
+                    <Link to={url} className="hover:text-anchor-hover">{project.title}</Link>
                 </h2>
                 <p className={`text-sm leading-relaxed ${large ? "line-clamp-4" : "line-clamp-3"}`} title={project.description}>
                     {study?.tagline && large ? study.tagline : project.description}
