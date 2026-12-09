@@ -128,7 +128,7 @@ function Messages() {
                                         {!m.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-hover" aria-label="Unread" />}
                                         {m.name}
                                     </p>
-                                    <a href={`mailto:${m.email}`} className="break-all text-sm text-link hover:underline">{m.email}</a>
+                                    <a href={`mailto:${m.email}`} className="break-all text-sm text-anchor hover:underline">{m.email}</a>
                                 </div>
                                 <div className="flex flex-col items-end gap-1 text-right">
                                     <small className="text-xs text-muted">{formatDate(m.createdAt)}</small>
