@@ -15,7 +15,7 @@ function SectionHeader({ title, to, label }) {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-2">
             <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
             {to && (
-                <Link to={to} className="inline-flex items-center gap-1.5 font-mono text-sm text-link hover:text-hover">
+                <Link to={to} className="inline-flex items-center gap-1.5 font-mono text-sm text-anchor hover:text-anchor-hover">
                     {label}
                     <ArrowIcon className="h-4 w-4" />
                 </Link>
