@@ -39,7 +39,7 @@ function Header() {
         <header className="sticky top-0 z-40 border-b border-line bg-surface">
             <div className="container-page flex h-16 items-center justify-between gap-3">
                 <NavLink to="/home" className="shrink-0 font-mono text-lg font-bold tracking-tight text-fg sm:text-xl">
-                    maindeline
+                    alan arzumanjan
                 </NavLink>
 
                 <nav className="hidden items-center gap-1 lg:flex">
