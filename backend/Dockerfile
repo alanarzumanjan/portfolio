@@ -18,4 +18,6 @@ ENV ASPNETCORE_ENVIRONMENT=Production
 
 EXPOSE 5000
 
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "backend.dll"]
