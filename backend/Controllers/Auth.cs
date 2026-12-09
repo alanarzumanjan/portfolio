@@ -52,7 +52,7 @@ public class AuthController : ControllerBase
 
         var message = "> Admin logged in";
         Console.WriteLine(message);
-        return Ok(new { message, data = new { token, expiresAt } });
+        return Ok(new { message, data = new { expiresAt } });
     }
 
     [HttpPost("logout")]

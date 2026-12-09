@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -86,9 +85,7 @@ public class PortfolioFactory : WebApplicationFactory<Program>, IAsyncLifetime
         var response = await client.PostAsJsonAsync("/auth/login", new { login = AdminLogin, password = AdminPassword });
         response.EnsureSuccessStatusCode();
 
-        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var token = json.GetProperty("data").GetProperty("token").GetString();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        client.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
         return client;
     }
 

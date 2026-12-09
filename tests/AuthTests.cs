@@ -27,6 +27,7 @@ public class AuthTests : IClassFixture<PortfolioFactory>
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var cookie = Assert.Single(login.Headers.GetValues("Set-Cookie"), c => c.StartsWith("admin_token="));
         Assert.Contains("httponly", cookie.ToLowerInvariant());
+        Assert.False((await login.Json()).Data().TryGetProperty("token", out _));
 
         var me = await client.GetAsync("/auth/me");
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
