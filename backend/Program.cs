@@ -53,12 +53,6 @@ builder.Services.AddScoped<DocumentService>();
 builder.Services.AddScoped<GalleryService>();
 builder.Services.AddScoped<SpamGuard>();
 builder.Services.AddSingleton<ICaptchaVerifier, TurnstileVerifier>();
-builder.Services.AddHttpClient("github", client =>
-{
-    client.BaseAddress = new Uri("https://raw.githubusercontent.com/");
-    client.Timeout = TimeSpan.FromSeconds(10);
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("portfolio-api");
-});
 builder.Services.AddHttpClient(TurnstileVerifier.ClientName, client =>
 {
     client.BaseAddress = new Uri("https://challenges.cloudflare.com/");
@@ -78,7 +72,6 @@ if (trustProxyHeaders)
 }
 
 // IP Connection Limiting
-builder.Services.AddMemoryCache();
 builder.Services.AddPortfolioRateLimits();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -167,6 +160,12 @@ app.UseReDoc(c =>
     c.IndexStream = () => typeof(Program).Assembly.GetManifestResourceStream("redoc.html")!;
     c.HeadContent = $"<meta name=\"site-url\" content=\"{System.Net.WebUtility.HtmlEncode(siteUrl)}\">";
 });
+
+app.MapGet("/docs/fonts/jetbrains-mono.woff2", (HttpContext http) =>
+{
+    http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    return Results.Stream(typeof(Program).Assembly.GetManifestResourceStream("jetbrains-mono.woff2")!, "font/woff2");
+}).ExcludeFromDescription();
 
 app.UseCors("Frontend");
 app.UseRateLimiter();

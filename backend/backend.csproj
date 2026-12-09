@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Infrastructure/Docs/redoc.html" LogicalName="redoc.html" />
+    <EmbeddedResource Include="Infrastructure/Docs/jetbrains-mono.woff2" LogicalName="jetbrains-mono.woff2" />
   </ItemGroup>
 
   <ItemGroup>
